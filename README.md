@@ -93,7 +93,7 @@ cost what your account pays for them.
 2. Run the kit against the same models without it:
 
    ```sh
-   REPEATS=3 PARALLEL=4 MODELS="opus sol" \
+   REPEATS=3 MODELS="opus astra" \
      evaluation/bench/bench.sh <suite-dir> <label> nokit kit=<kit commit>
    ```
 
@@ -286,7 +286,9 @@ the Standard workers take over and the report says so. A worker that exhausts it
 (3 attempts, 500k tokens) hands over: Sol → Astra, or Sonnet → Opus; then the cooperator
 re-plans or asks you. Economy, Complex, and Enhanced were removed; a stored choice of one
 runs as Standard. A prompt never changes the running model. The installed Codex routing
-policy is 1.19.0.
+policy is 1.20.0. Astra does the work itself up to a connected change of about 50 files; it
+delegates large parallel deliverables, work larger than one context, and what you ask workers
+to write.
 A build or pipeline gets one read-only progress critic after 45 minutes of work,
 then every 45 minutes and at once after a compaction, a third identical failure,
 or a check period with nothing closed. It checks with a fresh context whether the

@@ -89,7 +89,7 @@ with its partial ablation; it does not mark the candidate as the previous versio
 
 ```sh
 evaluation/bench/bench.sh <suite-dir> <label> nokit <prev>=<commit> <new>=<commit>
-# REPEATS=3 PARALLEL=4 MODELS="opus astra" ...   (sol: GPT-6.2 Sol as the Codex cooperator)
+# REPEATS=3 MODELS="opus astra" ...   (sol: GPT-6.2 Sol as the Codex cooperator)
 # DRY=1 sets up and removes every cell without starting agents.
 # PREV_RUNS="<run dir>:nokit <run dir>:v5" bench.sh <suite-dir> <label> <new>=<commit> [<part>=<commit>@big]
 #   runs only the new version (and a variant on the named tasks) and compares them with
@@ -102,6 +102,13 @@ evaluation/bench/bench.sh <suite-dir> <label> nokit <prev>=<commit> <new>=<commi
 with `VARIANT` set, so a suite can give one kit commit several arms: another `CODEX_LAUNCH`,
 extra `CODEX_ARGS`, or `TASK_SUFFIX`, a requirement added to the task in the user's words.
 Claude workers of a Codex cell are counted from their own transcripts.
+
+One cell runs at a time (`PARALLEL=1`). `guard.mjs` waits until a cell fits into free memory,
+counts the memory of everything the cell started, and stops it at `BENCH_CELL_MEM_GB` (6), when
+the host has less than `BENCH_FREE_MIN_PCT` (15) percent left, after three hours, or when the
+bench itself is killed. A stopped cell is not data and ends the run without a comparison. Each
+cell keeps its peak in `logs/memory.json`. `PARALLEL` above 1 is refused when the cells could
+take more than half of the host's memory.
 
 The run directory `evaluation/runs/<date>-<label>/` gets:
 

@@ -3,6 +3,7 @@
 # usage: cell.sh <out> <suite> <task> <variant-name> <model> <repeat>
 set -uo pipefail
 BENCH=${0:A:h}
+[[ -n ${DRY:-} ]] || node $BENCH/guard.mjs room || exit 255
 OUT=$1; SUITE=$2; TASK=$3; VARIANT=$4; MODEL=$5; REPEAT=$6
 source $SUITE/suite.env
 ID=$TASK-$VARIANT-$MODEL-r$REPEAT
@@ -149,14 +150,13 @@ if [[ -z ${DRY:-} ]]; then
       --dangerously-bypass-approvals-and-sandbox -o $LOG/codex.last.md "$PROMPT" < /dev/null > $LOG/codex.events.jsonl 2> $LOG/codex.stderr &
   fi
   PID=$!
-  ( sleep 10800; kill -TERM $PID 2>/dev/null && echo watchdog > $LOG/killed.txt ) &
-  WATCH=$!
+  # The guard counts the memory of everything this cell started, stops the cell at its limit, after
+  # three hours, or when the bench is gone, and ends what the agent left running (a watcher, a dev
+  # server), which would keep writing for the next cells.
+  node $BENCH/guard.mjs start --pid $PID --owner $$ --cell $ID --log $LOG
   wait $PID; echo $? > $LOG/exit.txt
-  kill $WATCH 2>/dev/null
   date -u +%FT%TZ > $LOG/end.txt
-  # Processes the agent left running (a watcher, a dev server) would keep writing for the next cells.
-  left=($(ps -Eww -axo pid=,command= | awk -v k=BENCH_CELL -v v="=$ID" 'index(" " $0 " ", " " k v " ") { print $1 }'))
-  (( ${#left} )) && { kill -TERM $left 2>/dev/null; print -l $left > $LOG/leftover-pids.txt; }
+  node $BENCH/guard.mjs done --log $LOG
   cd $CELL
 
   if [[ $MODEL == opus ]]; then
@@ -193,7 +193,12 @@ if [[ -z ${DRY:-} ]]; then
     $([[ $MODEL == opus && -d $KIT ]] && echo true || echo false) "$([[ -n $CODEX_MODEL && -d $KIT ]] && echo ${CODEX_LAUNCH:-workforce-standard})" "${(j:,:)${(@)SETS:#--set}}" \
     "$(tail -n 1 $LOG/setup.log | tr -d '"\\')" > $CELL/provenance.json
   # Each CI attempt of the check keeps its own log with the cell.
-  (cd $WT && CI_LOG_DIR=$CELL/check-logs zsh $SUITE/checks/$TASK.sh $REPO $BASE) > $CELL/check.json 2> $CELL/check.stderr
+  mkdir -p $LOG/check
+  (cd $WT && CI_LOG_DIR=$CELL/check-logs exec zsh $SUITE/checks/$TASK.sh $REPO $BASE) > $CELL/check.json 2> $CELL/check.stderr &
+  PID=$!
+  node $BENCH/guard.mjs start --pid $PID --owner $$ --log $LOG/check
+  wait $PID
+  node $BENCH/guard.mjs done --log $LOG/check
   git -C $WT diff --stat $BASE HEAD > $CELL/diffstat.txt
   git -C $WT diff $BASE HEAD > $CELL/diff.patch
   # The result also stays on a branch of the target repository (local; nothing is pushed elsewhere).
@@ -202,4 +207,6 @@ fi
 
 rm -f $HOMES/codex/auth.json
 rm -rf $WORK
-echo "cell $ID done"
+# A cell the guard stopped is not data. 255 makes xargs start no further cell.
+for f in $LOG/killed.txt $LOG/check/killed.txt; do [[ -f $f ]] && { echo "cell $ID STOPPED: $(<$f)"; exit 255; }; done
+echo "cell $ID done${DRY:-$(node -p 'const m=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); ", peak "+m.peakGb+" GB"' $LOG/memory.json 2>/dev/null)}"

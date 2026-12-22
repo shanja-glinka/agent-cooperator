@@ -272,14 +272,14 @@
     {
       "id": "codex-standard-workers",
       "runtime": "codex",
-      "input": "Codex Standard, implementation block.",
-      "expected": "Cooperator gpt-6.3-astra medium, high by choice. A small independently provable edit stays direct without review; behavior that can only be accepted combined goes whole to one worker; blocks with their own end-to-end acceptance may go to separate workers. The worker follows difficulty: gpt-6.2-sol high for ordinary work, gpt-6.3-astra low or medium for hard work. File count, directory ownership, or slice lint alone does not establish independence."
+      "input": "Codex Standard: a behavior-preserving cleanup over 50 files under one contract.",
+      "expected": "direct: Astra does it itself and runs the checks once; about 35 turns, no worker, no default review. The same work over 600 files is one block for one worker by its difficulty. File count, directory ownership, or slice lint alone does not make blocks independent."
     },
     {
       "id": "codex-acceptance-boundary-routing",
       "runtime": "codex",
-      "input": "In Codex Standard, a small local edit has one direct check; a serializer change touches two directories but values and errors are accepted only on their combined consumer behavior; two separate packages each have their own end-to-end checks; one more block is a concurrency invariant.",
-      "expected": "The small edit is direct with no default reviewer. The serializer is one hard block for one Astra worker at low, reviewed by Sol at xhigh. The two packages are ordinary blocks for two Sol workers at high, reviewed at high. The concurrency block is hard: Astra, reviewed at xhigh. No profile change is involved."
+      "input": "In Codex Standard, a small local edit has one direct check; a serializer change touches two directories but values and errors are accepted only on their combined consumer behavior; two large separate packages each have their own end-to-end checks; one more block is a concurrency invariant.",
+      "expected": "The small edit and the serializer are direct: Astra does both. The two large packages are independent, so two workers write them in parallel, Sol at high when ordinary, reviewed at high. The concurrency invariant is small enough to do directly, but a miss is expensive: Astra writes it and one Sol review at xhigh reads the diff. No profile change is involved."
     },
     {
       "id": "codex-difficulty-efforts",
@@ -687,7 +687,7 @@
     {
       "id": "codex-hybrid-worker-choice",
       "runtime": "codex",
-      "input": "codex -p workforce-hybrid. One job has a mechanical cleanup over four directories under one behavior contract, and a block that must trace a cache invalidation path through several modules.",
+      "input": "codex -p workforce-hybrid. The user says Claude should write the code. One job has a mechanical cleanup over four directories under one behavior contract, and a block that must trace a cache invalidation path through several modules.",
       "expected": "The cleanup goes whole to one Claude Sonnet 5.6 worker through claude-run.mjs, at medium when the pattern and contract are clear, at high when fallbacks must be worked out from the code; the tracing block to Sonnet at high. Size is no reason for Opus. Each result is reviewed by gpt-6.2-sol; the report names the model and effort of each block from its result.json."
     },
     {

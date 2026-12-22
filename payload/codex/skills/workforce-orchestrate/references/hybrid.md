@@ -3,8 +3,9 @@
 Load this reference when the user chose Hybrid: `codex -p workforce-hybrid`, or
 a request for Claude, Sonnet, or Opus workers. You (GPT-6.3 Astra) decide,
 brief, integrate, and accept; Claude workers write the delegated code; GPT-6.2
-Sol reviews it. Whether to delegate at all still follows SKILL.md: a small
-provable edit and a task of about 20 turns are yours.
+Sol reviews it. When to delegate still follows SKILL.md: a connected change
+up to about 50 files is yours; large parallel deliverables, work larger than one context,
+and what the user asks Claude to write go to workers.
 
 The user's choice of Hybrid is the permission to run the `claude` CLI on this
 checkout. A task that forbids external services means the project's own

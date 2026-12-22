@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policyVersion": "1.19.0",
+  "policyVersion": "1.20.0",
   "selection": "contextual",
   "policy": {
     "reviewBlock": true,
@@ -12,7 +12,7 @@
         "model": "gpt-6.3-astra",
         "effort": "medium",
         "effortUp": "high",
-        "note": "Astra decides, briefs, integrates, and accepts, and does small work itself. Medium is the working level; high, set at launch or by the user, for work whose block boundaries, contracts, or concurrency are themselves hard to decide."
+        "note": "Astra does the work itself up to about 100 turns; it briefs, integrates, and accepts what is larger or runs in parallel. Medium is the working level; high, set at launch or by the user, for work whose block boundaries, contracts, or concurrency are themselves hard to decide."
       },
       "probe": {
         "model": "gpt-6.2-sol",
@@ -79,7 +79,7 @@
         "model": "gpt-6.3-astra",
         "effort": "medium",
         "effortUp": "high",
-        "note": "Astra decides, briefs, integrates, and accepts, and does small work itself. Medium is the working level; high, set at launch or by the user, for work whose block boundaries, contracts, or concurrency are themselves hard to decide."
+        "note": "Astra does the work itself up to about 100 turns; it briefs, integrates, and accepts what is larger or runs in parallel. Medium is the working level; high, set at launch or by the user, for work whose block boundaries, contracts, or concurrency are themselves hard to decide."
       },
       "probe": {
         "model": "gpt-6.2-sol",
@@ -170,7 +170,7 @@
     "askOnly": "Long-running multi-stage work with substantial unresolved solution choices and material approach/resource impact, with no applicable choice or delegated selection.",
     "runtimeMismatch": "Adapt to available settings even for a user-selected preset without a new approval gate. Report material actual routing honestly; separately explicit strict model/effort/budget requirements remain binding.",
     "removed": "Economy, Complex (removed in policy 1.19.0) and Enhanced (removed in 1.12.0): a stored or launched choice of one runs as Standard; say so.",
-    "authoringRouting": "Choose per deliverable: a small independently provable edit and check, and a task of about 20 turns, stay with the cooperator without a default reviewer; a deliverable whose behavior can only be accepted combined goes whole to one worker; deliverables with their own end-to-end acceptance and checks may go to separate workers. Writable directories, file count, or per-slice lint alone do not establish independent acceptance."
+    "authoringRouting": "The cooperator does the work itself unless delegating wins: two or more large deliverables with their own end-to-end acceptance can run in parallel, the work is clearly larger than one context (well over 100 turns), or the user asks for workers. Behavior that can only be accepted combined is never split. Writable directories, file count, or per-slice lint alone do not establish independent acceptance. Hybrid changes who writes delegated code, not when to delegate."
   },
   "profileSemantics": "Two profiles that differ only in who writes delegated code: OpenAI models in Standard, Claude models in Hybrid. A named choice is an approach preference; separately explicit model, effort, and budget limits are binding.",
   "modelResolution": {
@@ -216,9 +216,9 @@
     "note": "Codex efforts: Astra medium by default, Sol low; ultra enables Codex-native subagents. Config values are low|medium|high|xhigh|max|ultra. Requests over 272k input tokens cost about twice; cache writes cost 1.25x input."
   },
   "workClasses": {
-    "direct": "Work whose route would cost more than doing it: a question, an analysis, a config or doc edit, a change of a few lines the cooperator already knows exactly, and a task of about 20 turns (a small fix, a bug with a clear symptom, a patch review), which cost about twice as much through a worker and a review in the measurements. Done inline with the project's checks; no agents.",
-    "build": "One owned implementation deliverable larger than direct work, written by one worker with a clear write set and checks and accepted on its own; behavior that can only be accepted combined is one block. The progress critic applies after 45 minutes and on its other triggers.",
-    "pipeline": "Several independently acceptable blocks with disjoint write sets that need no decision from each other, run in parallel after open design decisions are made. Disjoint paths alone do not establish independent acceptance. Stage review only for an integration part no block review covered."
+    "direct": "Work the cooperator does itself, with the project's checks and no worker: a question, an analysis, a config or doc edit, a task of about 20 turns (a small fix, a bug with a clear symptom, a patch review), and a connected change up to about 50 files or 100 turns that fits its context. Measured 2026-12-22: a 178-warning cleanup over 50 files took Astra alone $1.21 and 4 minutes, and about twice the price and three times the time through a worker and a review; the contract was kept both ways.",
+    "build": "One owned implementation deliverable clearly larger than direct work, or one the user wants a worker to write: written by one worker with a clear write set and checks and accepted on its own; behavior that can only be accepted combined is one block. The progress critic applies after 45 minutes and on its other triggers.",
+    "pipeline": "Two or more large independently acceptable blocks with disjoint write sets that need no decision from each other, run in parallel after open design decisions are made. Disjoint paths alone do not establish independent acceptance. Stage review only for an integration part no block review covered."
   },
   "judging": {
     "real": "In the diff or caused by it; breaks a quoted rule, document line, or acceptance line at a line that really violates it (the cooperator opens both); reproduces by a check or a concrete scenario.",
@@ -263,7 +263,8 @@
     "loop": "Failed checks and real findings go to the worker that caused them, or the cooperator fixes a small one itself; the same reviewer (or, with review off, the cooperator) checks the fixes and what they touch; the same finding twice without progress stops the loop for the cooperator's decision.",
     "smallLocal": "On a direct route, a small local change with a clear contract and passing checks is accepted on the cooperator's own reading of the diff. After a review, every code change, whoever writes it, goes to the same reviewer as a delta, which costs about a quarter of the first review.",
     "required": "An independent review the project, the user, or the task requires runs whatever the switches say.",
-    "report": "One line per reviewed block: the reviewer's REVIEW: block=<label> rounds=<n> findings=<n> sites=<n> open=<n>, with real=<n> (the findings the cooperator took as real) added after findings."
+    "report": "One line per reviewed block: the reviewer's REVIEW: block=<label> rounds=<n> findings=<n> sites=<n> open=<n>, with real=<n> (the findings the cooperator took as real) added after findings.",
+    "ownWork": "The cooperator's own work has no reviewer by default. With reviewBlock on, it adds one Sol review at xhigh when a miss is expensive and the checks would not show it: a money, auth, security, migration, or concurrency path."
   },
   "difficulty": "Work is hard when one of these holds: constraints that interact, long tracing or a cause that is not known, open local design, a behavior contract with guards and fallbacks to work out from the code, or a money, auth, security, migration, or concurrency path. Size alone does not make it hard. Everything else is ordinary."
 }

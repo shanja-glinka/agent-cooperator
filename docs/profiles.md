@@ -32,10 +32,12 @@ concurrency path. Size alone does not make it hard. Everything else is ordinary.
 | Audit lens (on demand) | GPT-6.2 Sol high | same |
 | Progress critic | GPT-6.2 Sol xhigh | same |
 
-Small work stays with the cooperator: an independently provable edit, or a task of about
-20 turns. Behavior that can only be accepted combined goes whole to one worker.
-Deliverables with their own end-to-end acceptance and checks may go to separate workers;
-do not split shared behavior just to parallelize it. Stage review runs only for an
+The cooperator does the work itself up to a connected change of about 50 files or 100
+turns. It delegates in three cases: two or more large deliverables with their own
+end-to-end acceptance can run in parallel; the work is clearly larger than one context; or
+you ask for workers. Behavior that can only be accepted combined is never split. The
+cooperator's own work gets a Sol xhigh review only when a miss is expensive and the checks
+would not show it. Stage review runs only for an
 integration part no block review covered. A build or pipeline gets one progress critic
 from 45 minutes of work on, every 45 minutes and after each compaction; it checks whether
 the work still moves toward the user's outcome and does not replace review.

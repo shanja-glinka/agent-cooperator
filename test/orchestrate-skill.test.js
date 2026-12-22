@@ -15,12 +15,21 @@ test('the route is chosen from measured anchors: a task of about 20 turns is don
     const text = skill(e);
     assert.doesNotMatch(text, /do not invent numbers/);
     assert.match(text, /a task you\s+finish in about 20 turns/);
-    assert.match(text, /\*\*Yourself:\*\*[^]*a task of about 20 turns: a small fix, a bug with a clear\s+symptom, a patch review/);
-    assert.match(text, /\*\*Worker blocks:\*\* work several times that size/);
+    assert.match(text, /\*\*Yourself:\*\*[^]*a task of about\s+20 turns: a small fix, a bug with a clear\s+symptom, a patch review/);
     const profiles = JSON.parse(read(`${e}/profiles.json`));
     assert.match(profiles.workClasses.direct, /a task of about 20 turns/);
     assert.doesNotMatch(profiles.workClasses.build, /of any size/);
   }
+});
+
+test('Astra does connected work itself and delegates for parallel, oversized, or requested work', () => {
+  const text = skill('codex').replace(/\s+/g, ' ');
+  assert.match(text, /Do the work yourself unless delegating wins\. It wins in three cases:.*\*\*Parallel:\*\*.*\*\*Too large for one context:\*\*.*\*\*The user asks for workers\*\*/);
+  assert.match(text, /Work you do yourself needs none of the references/);
+  assert.match(text, /Add one Sol review at xhigh of your full diff when a miss is expensive/);
+  const profiles = JSON.parse(read('codex/profiles.json'));
+  assert.match(profiles.workClasses.direct, /a connected change up to about 50 files or 100 turns/);
+  assert.match(skill('claude'), /\*\*Worker blocks:\*\* work several times that size/);
 });
 
 test('every code change after a review goes back to the same reviewer as a delta', () => {
@@ -100,7 +109,7 @@ test('one definition of difficulty picks the worker and the review effort in bot
   assert.match(codex.difficulty, /^Work is hard when .*Size alone does not make it hard\. Everything else is ordinary\.$/);
   const flat = (text) => text.replace(/\s+/g, ' ');
   for (const e of editions) for (const text of [skill(e), dispatch(e)]) assert.ok(flat(text).includes(codex.difficulty), e);
-  assert.deepEqual([codex.policyVersion, claude.policyVersion], ['1.19.0', '1.15.0']);
+  assert.deepEqual([codex.policyVersion, claude.policyVersion], ['1.20.0', '1.15.0']);
   assert.deepEqual(Object.keys(codex.profiles), ['standard', 'hybrid']);
   assert.deepEqual(Object.keys(claude.profiles), ['standard']);
   assert.deepEqual([codex.selectionRules.default, claude.selectionRules.default], ['standard', 'standard']);
@@ -120,7 +129,7 @@ test('one definition of difficulty picks the worker and the review effort in bot
   // The user's choice of Hybrid permits the claude CLI; a ban on the project's services does not undo it.
   assert.match(flat(read('codex/skills/workforce-orchestrate/references/hybrid.md')), /The user's choice of Hybrid is the permission to run the `claude` CLI/);
   assert.match(skill('codex'), /previously working normal input at the\s+changed boundary and the edge case/);
-  assert.match(skill('codex'), /A writable directory, file count, or per-slice lint alone\s+does not establish independent acceptance/);
+  assert.match(skill('codex'), /A writable directory, file count, or per-slice\s+lint alone does not establish independent acceptance/);
   assert.match(dispatch('codex'), /BASE: immutable revision before the implementation/);
 });
 

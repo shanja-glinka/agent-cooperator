@@ -7,7 +7,7 @@
 #   install-policy switch (installer --set), e.g. v7nr=abc123@big+reviewBlock=off,reviewStage=off.
 #   A full batch starts `nokit <previous> <new>` with both kit specs unscoped; later variants
 #   are extra columns. If either first kit spec uses `@task`, the first kit remains the candidate.
-# env:   MODELS="opus sol" (also astra: GPT-6.3 Astra in Codex)  REPEATS=1  PARALLEL=4  DRY=1 (set up and clean up, no agents)
+# env:   MODELS="opus sol" (also astra: GPT-6.3 Astra in Codex)  REPEATS=1  PARALLEL=1  DRY=1 (set up and clean up, no agents)
 #        PREV_RUNS="<run dir>:<variant>,<variant> ...": take those variants' cells from earlier
 #        runs of the same suite instead of running them again (PREV_RUN with PREV_VARIANTS
 #        names one such run). CODEX_LAUNCH: the Codex launch layer of kit cells
@@ -20,7 +20,11 @@ KIT_REPO=${BENCH:h:h}
 source $SUITE/suite.env
 MODELS=(${=${MODELS:-opus sol}})
 REPEATS=${REPEATS:-1}
-PARALLEL=${PARALLEL:-4}
+# One cell at a time unless asked: a cell is an agent with subagents, each running eslint, tsc, or jest.
+PARALLEL=${PARALLEL:-1}
+export BENCH_CELL_MEM_GB=${BENCH_CELL_MEM_GB:-6}
+HOST_GB=$(node -p 'Math.round(os.totalmem() / 2 ** 30)')
+(( PARALLEL == 1 || PARALLEL * BENCH_CELL_MEM_GB * 2 <= HOST_GB )) || { echo "$PARALLEL cells of $BENCH_CELL_MEM_GB GB take more than half of this host's $HOST_GB GB; lower PARALLEL or BENCH_CELL_MEM_GB"; exit 1; }
 export CODEX_LAUNCH=${CODEX_LAUNCH:-workforce-standard}
 [[ -n ${PREV_RUN:-} ]] && PREV_RUNS="${PREV_RUNS:-} ${PREV_RUN}:${${PREV_VARIANTS:-nokit}// /,}"
 
@@ -102,11 +106,12 @@ for c in "${cells[@]}"; do
 done
 (( ${#left} )) && { print -l "bench $LABEL: left by an earlier run at this run's paths; move them away first:" $left; exit 1; }
 echo "bench $LABEL: ${#cells[@]} cells, $PARALLEL at a time -> $OUT"
-printf '%s\n' "${cells[@]}" | xargs -P $PARALLEL -L 1 zsh $BENCH/cell.sh $OUT $SUITE
+printf '%s\n' "${cells[@]}" | xargs -P $PARALLEL -L 1 zsh $BENCH/cell.sh $OUT $SUITE || STOPPED=1
 
 for v in "${VARIANTS[@]}"; do
   [[ $v == nokit ]] || git -C $KIT_REPO worktree remove --force $OUT/kits/${v%%=*}
 done
 git -C $KIT_REPO worktree prune
+[[ -z ${STOPPED:-} ]] || { echo "bench $LABEL: a cell failed or the guard stopped it; no further cells, no comparison"; exit 1; }
 [[ -n ${DRY:-} ]] && { echo "dry run: set up and cleaned up ${#cells[@]} cells"; exit 0; }
 zsh $BENCH/post.sh $OUT

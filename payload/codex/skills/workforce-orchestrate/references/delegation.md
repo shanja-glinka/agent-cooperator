@@ -51,7 +51,7 @@ Required checks passed → report (stage review is off in this install)
    "Choosing the next move"). Ask only when the choice materially changes a
    long multi-stage task and nothing applies.
 2. **Brief.** First confirm each worker block has an independent acceptance
-   boundary; otherwise give the whole to one worker. Fill the packet from dispatch: outcome, acceptance example,
+   boundary; otherwise the whole is one block. Fill the packet from dispatch: outcome, acceptance example,
    SCOPE and OUT_OF_SCOPE, exact inputs and what you already found, WRITE_SET,
    CHECKS (the narrow checks this worker runs itself, with cwd and the
    expected result; the project-wide checks are yours, step 5), PROJECT_RULES
@@ -200,13 +200,12 @@ Required checks passed → report (stage review is off in this install)
 
 ## Examples
 
-**One shared acceptance boundary.** A change touches two directories, but the
-normal and exceptional paths share one observable contract and neither
-directory has its own end-to-end check. That is one block, and a hard one:
-the fallbacks of the contract have to be worked out from the code. One worker
-writes it (Astra at low, in Hybrid Sonnet at high); you run the project's
-checks once{{#reviewBlock}} and send the original task, contract, full diff, and results to
-a Sol reviewer at xhigh{{/reviewBlock}}.
+**One shared acceptance boundary.** A migration over 600 files, too large for
+one context of yours, shares one observable contract, and no directory has its
+own end-to-end check. That is one block, and a hard one: the fallbacks of the
+contract have to be worked out from the code. One worker writes it (Astra at
+low, in Hybrid Sonnet at high); you run the project's checks once{{#reviewBlock}} and send
+the original task, contract, full diff, and results to a Sol reviewer at xhigh{{/reviewBlock}}.
 
 **escalation.** Block "rewrite the date parser", ordinary at first sight. The
 Sol worker's third run ends without a submitted block. Its HANDOFF says 14 of
