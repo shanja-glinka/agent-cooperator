@@ -49,7 +49,8 @@ Required checks passed → report (stage review is off in this install)
    Hybrid: you on `opus`, workers and probes on `haiku` at xhigh{{#reviewBlock}}, the
    reviewer on Codex GPT-6.2 Sol at high or xhigh{{/reviewBlock}}. Enhanced (Sonnet workers, Fable
    stage review) and Standard (Sonnet workers, Agent reviewers) only on the
-   user's choice; when Codex is unavailable, Hybrid keeps its `haiku` workers
+   user's choice; in both you choose medium or high for each Sonnet block
+   (dispatch); when Codex is unavailable, Hybrid keeps its `haiku` workers
    and uses the fallback in dispatch. Say which applies. Ask only when the
    choice materially changes a long multi-stage task and nothing applies.
 2. **Brief.** Fill the packet from dispatch: outcome, acceptance example,

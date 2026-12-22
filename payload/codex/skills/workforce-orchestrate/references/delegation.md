@@ -225,7 +225,7 @@ Required checks passed → report (stage review is off in this install)
 **One shared acceptance boundary.** A change touches two directories, but the
 normal and exceptional paths share one observable contract and neither
 directory has its own end-to-end check. Do not infer independent acceptance
-from WRITE_SET or slice lint. One Sol worker at high (in Hybrid, Opus at high)
+from WRITE_SET or slice lint. One Sol worker at high (in Hybrid, Sonnet at medium)
 implements the combined deliverable; the cooperator runs the project checks
 once, then sends the original task,
 observable contract, full immutable diff, and results to a fresh Sol xhigh

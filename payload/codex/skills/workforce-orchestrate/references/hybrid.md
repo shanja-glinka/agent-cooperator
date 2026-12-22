@@ -11,16 +11,19 @@ task of about 20 turns are yours.
 
 | Block | Worker |
 | --- | --- |
-| An exact mechanical edit whose pattern the brief shows, with a check that proves it | `sonnet` medium |
-| A bounded block with a clear contract and its own check | `sonnet` high |
-| Tracing or local design inside one clear write set | `opus` medium |
-| Interacting constraints, concurrency, or a connected deliverable one worker writes whole | `opus` high |
+| The working level: a bounded block with a clear contract and its own check, a mechanical change over many files, a connected deliverable whose contract is clear | `sonnet` medium |
+| Tracing or local design, interacting constraints, a contract the worker must first work out from the code | `sonnet` high |
+| A block `sonnet` at high did not finish, or an open design question inside one write set | `opus` medium |
+| Hard reasoning where a miss is expensive: concurrency, a money, auth, or migration path with no test that would show the mistake | `opus` high |
 
 Choose for each block before you start it; blocks of one job may differ. Do not
 use `xhigh` or `max` unless the user asks. A user's own choice of model or
-effort is binding. Opus costs twice Sonnet per token, and you cost twice Opus:
-a block that comes back for a second round costs more than the dearer worker
-would have, so choose by what the block needs, not by its size.
+effort is binding. Measured on one TypeScript project (a 178-warning cleanup
+over four directories under one behavior contract, two runs each): every run
+kept the contract; against Sonnet medium the task cost on average 6% more on
+Sonnet high, 49% more on Opus medium, and 62% more on Opus high, and none of
+them was faster on average. So size is
+no reason for Opus; name the hard question when you choose it.
 
 Ladder: Sonnet → Opus at high → you re-plan or ask the user. Three attempts and
 500k tokens per tier, counted as in [dispatch](dispatch.md).
@@ -34,12 +37,14 @@ wrapper from the shell. Never call `claude` directly, and never through
 ```sh
 node {{CODEX_HOME}}/skills/workforce-orchestrate/scripts/claude-run.mjs \
   --name blk1-r1 --packet "$OUT/blk1.md" --cd "$ROOT" --out "$OUT" \
-  --model sonnet --effort high
+  --model sonnet --effort medium
 ```
 
 It gives the worker its skill and your packet, and always ends: a watchdog stops
 a run that is silent for 20 minutes or lasts 90. The worker has the rights of
-your shell. It exits 0 only when the run is a result, and writes
+your shell: write into the packet what the task forbids outside the checkout
+(network, databases, push), and that a test harness of its own blocks sockets
+before it loads project code that can open a connection. It exits 0 only when the run is a result, and writes
 `<name>.md` (the worker's packet) and `<name>.result.json` (`status`,
 `packetStatus`, `sessionId`, `tokens`).
 

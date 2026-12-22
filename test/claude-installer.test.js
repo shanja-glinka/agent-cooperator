@@ -153,7 +153,11 @@ test('update installs the real Claude payload and preserves user CLAUDE.md text'
   assert.equal(policy.runtime, 'claude-code');
   assert.equal(policy.selectionRules.default, 'hybrid');
   assert.deepEqual(Object.keys(policy.workClasses), ['direct', 'build', 'pipeline']);
-  assert.equal(policy.profiles.standard.worker.model, 'sonnet');
+  for (const name of ['standard', 'enhanced']) {
+    const { model, effort, effortUp, effortByBlock } = policy.profiles[name].worker;
+    assert.deepEqual([model, effort, effortUp, Object.keys(effortByBlock)], ['sonnet', 'medium', 'high', ['medium', 'high']]);
+  }
+  assert.match(dispatch, /`sonnet`, medium or high by block/);
   assert.deepEqual(policy.profiles.hybrid.workerLadder, ['haiku', 'codex:gpt-6.2-sol', 'opus']);
   assert.equal(policy.workerBudgets.haiku.tokenCeiling, 400000);
   assert.equal(policy.workerBudgets.sonnet.tokenCeiling, 500000);

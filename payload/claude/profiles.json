@@ -29,7 +29,13 @@
       },
       "worker": {
         "model": "sonnet",
-        "effort": "high"
+        "effort": "medium",
+        "effortUp": "high",
+        "effortByBlock": {
+          "medium": "The working level: a bounded block with a clear contract and its own check, a mechanical change over many files, a fix whose place is known, a connected deliverable whose contract is clear.",
+          "high": "A block that needs tracing or local design, whose constraints interact, or whose contract the worker must first work out from the code; also money, auth, security, migration, or concurrency paths."
+        },
+        "selection": "The cooperator chooses the effort for each block before starting it and passes it on the Agent call; blocks of one job may differ. xhigh and max only when the user asks."
       },
       "blockReviewer": {
         "model": "opus",
@@ -77,7 +83,13 @@
       },
       "worker": {
         "model": "sonnet",
-        "effort": "high",
+        "effort": "medium",
+        "effortUp": "high",
+        "effortByBlock": {
+          "medium": "The working level: a bounded block with a clear contract and its own check, a mechanical change over many files, a fix whose place is known, a connected deliverable whose contract is clear.",
+          "high": "A block that needs tracing or local design, whose constraints interact, or whose contract the worker must first work out from the code; also money, auth, security, migration, or concurrency paths."
+        },
+        "selection": "The cooperator chooses the effort for each block before starting it and passes it on the Agent call; blocks of one job may differ. xhigh and max only when the user asks.",
         "escalateTo": {
           "model": "opus",
           "effort": "high"
@@ -310,7 +322,8 @@
     },
     "sonnet": {
       "attempts": 3,
-      "tokenCeiling": 500000
+      "tokenCeiling": 500000,
+      "effort": "medium or high, chosen for each block in Standard and Enhanced; high when it takes over a haiku block"
     },
     "codex:gpt-6.2-sol": {
       "effort": "xhigh",

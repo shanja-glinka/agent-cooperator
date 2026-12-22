@@ -8,7 +8,7 @@ ones. Roles installed by this kit: `workforce-worker`, `workforce-worker-lite`
 ## Agent
 
 ```json
-{ "subagent_type": "workforce-worker", "model": "sonnet",
+{ "subagent_type": "workforce-worker", "model": "sonnet", "effort": "medium",
   "description": "Consumer cutover block", "prompt": "<work packet>" }
 ```
 
@@ -38,11 +38,12 @@ ones. Roles installed by this kit: `workforce-worker`, `workforce-worker-lite`
   `subagent_type: "fork"` is for the rare case where the child needs everything
   you have seen.
 - `effort` on the call overrides the role's frontmatter effort (Claude Code
-  2.1.292 and later; checked on 2.1.325). Set it for a reviewer that runs
+  2.1.292 and later; checked on 2.1.325). Set it for a `sonnet` worker,
+  `medium` or `high` by the block (dispatch), and for a reviewer that runs
   through Agent (Standard, Enhanced, the fallback without Codex), `high` or
   `xhigh`, as the skill says; the other roles keep their own. If the schema in
-  the session has no `effort` field, that reviewer runs at its role's `high`:
-  say so when the review needed xhigh.
+  the session has no `effort` field, both run at their role's `high`: say so
+  when the review needed xhigh.
 - The reviewer is never the author. Stage review is a separate agent.
 
 ## SendMessage

@@ -224,7 +224,7 @@
         "model": "gpt-6.3-astra",
         "effort": "medium",
         "effortUp": "high",
-        "note": "Astra decides, briefs, integrates, and accepts, and writes code only in direct work; Claude workers write it: Sonnet or Opus at medium or high, chosen for each block; Sol reviews. Medium is the working level; high, set at launch or by the user, for work whose block boundaries, contracts, or concurrency are themselves hard to decide."
+        "note": "Astra decides, briefs, integrates, and accepts, and writes code only in direct work; Claude workers write it: Sonnet at medium or high, chosen for each block, and Opus for a block Sonnet does not finish or whose reasoning is itself hard; Sol reviews. Medium is the working level; high, set at launch or by the user, for work whose block boundaries, contracts, or concurrency are themselves hard to decide."
       },
       "probe": {
         "model": "gpt-6-luna",
@@ -239,20 +239,22 @@
       "worker": {
         "runtime": "claude-cli",
         "modelByBlock": {
-          "sonnet:medium": "An exact mechanical edit whose pattern the brief shows, with a check that proves it.",
-          "sonnet:high": "A bounded block with a clear contract and its own check.",
-          "opus:medium": "A block that needs tracing or local design inside one clear write set.",
-          "opus:high": "Interacting constraints, concurrency, or a connected deliverable one worker writes whole."
+          "sonnet:medium": "The working level: a bounded block with a clear contract and its own check, a mechanical change over many files, a connected deliverable whose contract is clear.",
+          "sonnet:high": "Tracing or local design, interacting constraints, a contract the worker must first work out from the code.",
+          "opus:medium": "A block sonnet at high did not finish, or an open design question inside one write set.",
+          "opus:high": "Hard reasoning where a miss is expensive: concurrency, a money, auth, or migration path with no test that would show the mistake."
         },
         "selection": "Choose model and effort for each block before starting it; blocks in one job may differ.",
         "effortContract": "Medium or high. xhigh and max only when the user asks for them.",
-        "effortChange": "A resumed session may take another effort on the same model; another model is a fresh session with the original packet, current snapshot, APPROACH, and HANDOFF. The block counters are preserved."
+        "effortChange": "A resumed session may take another effort on the same model; another model is a fresh session with the original packet, current snapshot, APPROACH, and HANDOFF. The block counters are preserved.",
+        "measured": "2026-12-22, one connected cleanup of 178 warnings, two runs each, contract kept in all: sonnet medium $2.45, sonnet high $2.60, opus medium $3.66, opus high $3.96 for the whole task; Astra at high with opus medium $4.08."
       },
       "connectedWorker": {
         "runtime": "claude-cli",
-        "model": "opus",
-        "effort": "high",
-        "when": "one deliverable whose behavior can only be accepted combined: a single worker writes all of it, then a fresh Sol xhigh review"
+        "model": "sonnet",
+        "effort": "medium",
+        "when": "one deliverable whose behavior can only be accepted combined: a single worker writes all of it, then a fresh Sol xhigh review",
+        "effortUp": "high"
       },
       "claudeRunner": {
         "script": "{{CODEX_HOME}}/skills/workforce-orchestrate/scripts/claude-run.mjs",
@@ -315,7 +317,7 @@
     "runtimeMismatch": "Adapt to available settings even for a user-selected preset without a new approval gate. Report material actual routing honestly; separately explicit strict model/effort/budget requirements remain binding.",
     "removed": "Enhanced was removed in policy 1.12.0. A stored or launched choice of it runs as Standard; say so.",
     "automatic": "With no explicit task/launch profile, active task choice, or applicable standing preference, route each ordinary deliverable by its acceptance boundary: direct for a small independently provable edit/check, connected-worker for one shared behavior contract accepted on combined behavior, and Economy/Luna for genuinely independent blocks with their own end-to-end acceptance. Choose Complex only for genuinely difficult independently delegated blocks involving interacting constraints, complex concurrency, long tracing, or bounded design decisions, when the complete Sol worker/reviewer route is justified by the problem; large mechanical volume alone does not qualify. Explicit Economy, Standard, Complex, Hybrid, codex-workforce-owner, and strict model/effort/budget constraints take precedence. Route ownership regardless of launch-layer name.",
-    "authoringRouting": "At any ordinary Codex launch, choose per deliverable regardless of layer: a small independently provable single edit and check stays with the cooperator without a default reviewer; one connected deliverable whose semantic preservation can only be accepted on combined behavior goes whole to one worker as sole author (Sol at high; in Hybrid, Claude Opus at high) and receives a fresh independent Sol xhigh review of the full immutable diff against the original observable contract and project checks, unless the user explicitly prohibits review; genuinely independent deliverables with their own end-to-end acceptance and checks use the selected Economy or Standard Luna xhigh route, or in Hybrid a Claude worker chosen for the block. Writable directories, file count, or per-slice lint alone do not establish independent acceptance. The cooperator's token costs four times a Sol or Sonnet token and twice an Opus token, so it does not write a large deliverable itself; codex-workforce-owner is the explicit exception, where a Sol cooperator is the author."
+    "authoringRouting": "At any ordinary Codex launch, choose per deliverable regardless of layer: a small independently provable single edit and check stays with the cooperator without a default reviewer; one connected deliverable whose semantic preservation can only be accepted on combined behavior goes whole to one worker as sole author (Sol at high; in Hybrid, Claude Sonnet at medium) and receives a fresh independent Sol xhigh review of the full immutable diff against the original observable contract and project checks, unless the user explicitly prohibits review; genuinely independent deliverables with their own end-to-end acceptance and checks use the selected Economy or Standard Luna xhigh route, or in Hybrid a Claude worker chosen for the block. Writable directories, file count, or per-slice lint alone do not establish independent acceptance. The cooperator's token costs four times a Sol or Sonnet token and twice an Opus token, so it does not write a large deliverable itself; codex-workforce-owner is the explicit exception, where a Sol cooperator is the author."
   },
   "profileSemantics": "Optional, non-exhaustive recommendations. A named choice expresses approach preference, not strict model/effort/team requirements; Complex has its stated worker-effort contract unless the user explicitly overrides it. Explicit task/launch choices and codex-workforce-owner outrank automatic selection. Custom or unnamed routing is allowed; separately explicit constraints remain binding.",
   "modelResolution": {

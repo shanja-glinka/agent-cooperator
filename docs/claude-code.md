@@ -114,7 +114,7 @@ applies.
 | --- | --- | --- | --- |
 | Brain (this session) | `opus` medium | `opus` high | `opus` high |
 | Bounded research (`workforce-probe`) | `haiku` medium, `sonnet` when judgment is needed | `sonnet` medium | `haiku` medium |
-| Implementation | `sonnet` high (`workforce-worker`) | `sonnet` high, `opus` for non-trivial blocks | `haiku` xhigh (`workforce-worker-lite`) |
+| Implementation | `sonnet` medium or high by block (`workforce-worker`) | `sonnet` medium or high by block, `opus` high for a block whose reasoning is itself hard | `haiku` xhigh (`workforce-worker-lite`) |
 | Worker ladder | `sonnet` → `opus` | `sonnet` → `opus` | `haiku` → Codex GPT-6.2 Sol xhigh → `opus` |
 | Unresolved design or algorithm | targeted `opus` high | bounded `fable` high block (fallback `opus` high) | the brain decides architecture, block boundaries, and interactions before briefing; the worker keeps bounded search, reproduction, and the local way to implement |
 | Audit lens (on demand) | `haiku` xhigh (`workforce-auditor`) | `haiku` xhigh (`workforce-auditor`) | Codex GPT-6 Luna xhigh |
@@ -212,7 +212,7 @@ exhausts it to a stronger model:
 
 | Tier | Tool calls | Attempts | Token ceiling | Next tier |
 | --- | --- | --- | --- | --- |
-| `haiku` (`workforce-worker-lite`) | 120 per run, 360 per block | 3 | 400k | Hybrid: Codex GPT-6.2 Sol xhigh; otherwise `sonnet` |
+| `haiku` (`workforce-worker-lite`) | 120 per run, 360 per block | 3 | 400k | Hybrid: Codex GPT-6.2 Sol xhigh; without Codex `sonnet` high |
 | `sonnet` | role turn limit | 3 | 500k | `opus` |
 | Codex GPT-6.2 Sol (Hybrid) | runner time limits | 3 | 500k | `opus` |
 | `opus` | role turn limit | 3 | none | the cooperator re-plans or asks you |
@@ -255,7 +255,8 @@ has the details, including the auditor handoff at 400k.
   project has no `CLAUDE.md`). They go to every agent as PROJECT_RULES.
 - Every Agent call sets `model`. Effort comes from the role frontmatter; an
   `effort` on the call overrides it (Claude Code 2.1.292 and later), and the kit
-  sets it only for a reviewer that runs through Agent.
+  sets it for a `sonnet` worker (medium or high, by the block) and for a
+  reviewer that runs through Agent.
 - The project-wide checks (the test suite, the build, lint and types over the
   project, the CI script) run once per iteration, by the cooperator, on the
   tree that holds every submitted block. A worker runs only the narrow check

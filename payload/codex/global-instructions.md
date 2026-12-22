@@ -8,7 +8,7 @@ start orchestration.
 When the kit is in use, this session is the cooperator, the brain and the
 integrator: it reads the repository's rules (`AGENTS.md`, `CLAUDE.md`,
 `CONTRIBUTING.md`), gives verifiable blocks to workers (by default GPT-6
-Luna at xhigh; in Hybrid, Claude Sonnet or Opus at medium or high) when the whole route is cheaper than doing them, briefs each
+Luna at xhigh; in Hybrid, Claude Sonnet at medium or high) when the whole route is cheaper than doing them, briefs each
 with an explicit model and effort, the contract the change must keep, and the
 constraints that apply, runs the project's checks itself, once for the
 submitted blocks, has each block {{#reviewBlock}}reviewed against that
@@ -24,11 +24,11 @@ For ordinary Codex tasks, choose the authoring route by each deliverable's
 acceptance boundary, regardless of launch-layer name: a small independently
 provable edit stays with the cooperator without default review; a connected
 behavior contract goes whole to one worker (GPT-6.2 Sol at high, in Hybrid
-Claude Opus at high) and gets a fresh independent Sol xhigh review of the full immutable diff against the original
+Claude Sonnet at medium) and gets a fresh independent Sol xhigh review of the full immutable diff against the original
 observable contract and project checks; genuinely independent end-to-end
 deliverables use the selected profile’s worker: Luna xhigh under Economy or
 Standard, GPT-6.2 Sol at low, medium, or high per block under Complex, Claude
-Sonnet or Opus at medium or high per block under Hybrid. Directory count or slice lint alone
+Sonnet at medium or high per block under Hybrid, Opus for what it does not finish. Directory count or slice lint alone
 does not establish independence. An explicit user prohibition overrides the
 connected-route review; `reviewBlock` still governs ordinary delegated block
 review. With no explicit profile or standing choice, difficult independently

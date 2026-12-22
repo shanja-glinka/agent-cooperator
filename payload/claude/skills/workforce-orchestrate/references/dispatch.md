@@ -10,7 +10,7 @@ Read the record only to route outside the defaults below.
 | --- | --- | --- | --- |
 | Cooperator (this session) | `opus`, high | `opus`, medium | `opus`, high |
 | Probe (`workforce-probe`) | `haiku`; `sonnet` when judgment is needed | `haiku`; `sonnet` when judgment is needed | `sonnet` |
-| Worker | `haiku`, xhigh (`workforce-worker-lite`) | `sonnet`, high (`workforce-worker`) | `sonnet`; `opus` for non-trivial blocks |
+| Worker | `haiku`, xhigh (`workforce-worker-lite`) | `sonnet`, medium or high by block (`workforce-worker`) | `sonnet`, medium or high by block; `opus`, high, for a block whose reasoning is itself hard |
 | Worker ladder | `haiku` → Codex `gpt-6.2-sol` xhigh → `opus` | `sonnet` → `opus` | `sonnet` → `opus` |
 | Audit lens (on demand) | Codex `gpt-6-luna`, xhigh | `haiku`, xhigh (Agent) | `haiku`, xhigh (Agent) |
 | Block reviewer (MODE=block) | Codex `gpt-6.2-sol`, high or xhigh | `opus`, high or xhigh (Agent) | `opus`, high or xhigh (Agent) |
@@ -24,6 +24,16 @@ each review (SKILL.md, "Acceptance of delegated blocks"); Standard and
 Enhanced keep the reviewers declared above and run only when the user chooses
 them, never as a silent replacement for Hybrid. If `fable` is unavailable,
 use `opus` at high and say so.
+
+In Standard and Enhanced choose the `sonnet` worker's effort for each block
+before you start it, and pass it on the Agent call. Medium is the working
+level: a bounded block with a clear contract and its own check, a mechanical
+change over many files, a fix whose place is known, a connected deliverable
+whose contract is clear. High is for a block that needs tracing or local
+design, whose constraints interact, or whose contract the worker must first
+work out from the code, and for money, auth, security, migration, and
+concurrency paths. A `sonnet` token costs half an `opus` token; `opus` is for
+what `sonnet` at high did not finish.
 
 Hybrid is the default: `opus` thinks, judges, and integrates, and `haiku` reads
 and types at xhigh{{#reviewBlock}}; GPT-6.2 Sol reviews the blocks light workers
@@ -46,7 +56,7 @@ GPT-6 Luna $0.10 / $0.50, cached $0.01; GPT-6.2 Sol $2 / $10, cached $0.10. Role
 is what runs. Effort comes from the role frontmatter (light worker xhigh,
 worker high, probe medium, auditor xhigh, reviewer high); an `effort` on the
 Agent call overrides it (Claude Code 2.1.292 and later), and the kit sets it
-only for a reviewer that runs through Agent. A cooperator on `opus` runs at
+for a `sonnet` worker and for a reviewer that runs through Agent. A cooperator on `opus` runs at
 medium unless `/effort` is set.
 
 ## Selection
@@ -69,7 +79,7 @@ Worker budgets per block, counted by the cooperator:
 
 | Tier | Tool calls | Attempts | Token ceiling | Next tier |
 | --- | --- | --- | --- | --- |
-| `haiku` (`workforce-worker-lite`) | 120 per run, 360 per block | 3 | 400k | Codex `gpt-6.2-sol` xhigh; without Codex `sonnet` |
+| `haiku` (`workforce-worker-lite`) | 120 per run, 360 per block | 3 | 400k | Codex `gpt-6.2-sol` xhigh; without Codex `sonnet` high |
 | `sonnet` | role turn limit | 3 | 500k | `opus` |
 | Codex `gpt-6.2-sol` (Hybrid) | runner time limits | 3 | 500k | `opus` |
 | `opus` | role turn limit | 3 | none | the cooperator re-plans or asks the user |
@@ -96,7 +106,7 @@ are instructions; neither Claude Code nor the runner enforces them.
 The next tier gets a fresh packet: the original block packet, the current
 snapshot, the cooperator's APPROACH, and the worker's HANDOFF; nothing else from
 earlier runs. Re-planning does not reset spent budget or drop the outcome. If
-Codex is unavailable, the `haiku` worker's next tier is `sonnet`.
+Codex is unavailable, the `haiku` worker's next tier is `sonnet` at high.
 
 Audit lenses (on demand): the packet BUDGET is 40 tool calls per run, separate from the role's
 50-turn limit. An auditor on `haiku` (Codex Luna in Hybrid) whose count reaches

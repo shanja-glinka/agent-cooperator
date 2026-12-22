@@ -35,7 +35,9 @@ cooperator: a task you
 finish in about 20 turns (a small fix, a bug with a clear symptom, a patch
 review) cost about twice as much through a Luna worker and a review as done
 yourself and took two to three times as long; the review alone cost about as
-much as such a task done by you. Compare in words from these; do not invent
+much as such a task done by you. With an Astra cooperator such a task cost
+three to four times as much through a Claude Sonnet worker and a review as
+done by Astra itself. Compare in words from these; do not invent
 other numbers. What is not allowed comes first: the user's explicit limits,
 permissions, and required project rules.
 
@@ -58,7 +60,7 @@ authoring route per deliverable's acceptance boundary:
   the cooperator and has no default reviewer.
 - A connected deliverable whose semantic preservation can only be accepted on
   combined behavior goes whole to one worker as sole author: GPT-6.2 Sol at
-  high, in Hybrid Claude Opus at high. (`codex-workforce-owner` is the explicit
+  high, in Hybrid Claude Sonnet at medium. (`codex-workforce-owner` is the explicit
   exception: there a Sol cooperator is the author.) After the project checks pass, a fresh independent Sol reviewer at xhigh gets the
   full immutable diff, the original observable contract, and the check results.
   This route's review is independent of `reviewBlock`; an explicit user
@@ -69,8 +71,8 @@ authoring route per deliverable's acceptance boundary:
   Do not duplicate a review that already meets those same requirements.
 - Genuinely independent deliverables with their own end-to-end acceptance and
   checks use the selected profile’s worker: Luna at xhigh under Economy or Standard,
-  GPT-6.2 Sol at low, medium, or high per block under Complex, Claude Sonnet or
-  Opus at medium or high per block under Hybrid. A writable directory, file count, or
+  GPT-6.2 Sol at low, medium, or high per block under Complex, Claude Sonnet at
+  medium or high per block under Hybrid (Opus for what Sonnet does not finish). A writable directory, file count, or
   per-slice lint alone does not establish independent acceptance. Do not split
   one shared behavior contract merely to parallelize it.
 
@@ -278,8 +280,8 @@ third parties need the user's authorization.
 **One shared acceptance boundary.** A behavior-preserving migration touches
 two directories, but every changed call path shares one observable contract;
 the directory lints do not exercise that contract independently. Treat the
-combined behavior as one deliverable: one worker (Sol at high, in Hybrid Opus
-at high) writes all of it, you run the project's checks once, then a fresh Sol
+combined behavior as one deliverable: one worker (Sol at high, in Hybrid Sonnet
+at medium) writes all of it, you run the project's checks once, then a fresh Sol
 reviewer at xhigh reads the full immutable diff against the original observable contract
 and those results{{#reviewBlock}}. A real correction is checked by the same
 reviewer on its delta after affected checks run{{/reviewBlock}}{{^reviewBlock}}.
