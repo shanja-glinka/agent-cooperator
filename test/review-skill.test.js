@@ -23,7 +23,7 @@ test('a kept site holds on the inputs the contract covers, not only on what toda
   assert.match(text, /not-established site keeps ACCEPTANCE at not_accepted/);
 });
 
-test('Codex connected-owner reviews use the immutable base diff and check normal and edge correction paths', () => {
+test('Codex reviews use the immutable base diff and check normal and edge correction paths', () => {
   const codex = fs.readFileSync(new URL('../payload/codex/skills/workforce-review/SKILL.md', import.meta.url), 'utf8');
   assert.match(codex, /immutable `BASE` and/);
   assert.match(codex, /`BASE[.][.]SNAPSHOT` diff/);

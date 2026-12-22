@@ -1,6 +1,6 @@
 # Agent Cooperator
 
-**The cooperator decides, briefs, and accepts. It keeps small work direct, keeps connected work under one owner with independent review, and delegates independent blocks to workers.**
+**The cooperator decides, briefs, and accepts. It keeps small work direct and gives larger blocks to a worker chosen by their difficulty, with independent review.**
 
 [Русский](README.ru.md) · [Profiles and workflow](docs/profiles.md) · [Claude Code edition](docs/claude-code.md) · [Research](docs/research.md) · [Installer contract](docs/installation.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
@@ -9,15 +9,12 @@ profiles for agentic development in **Claude Code** and **Codex**, shipped as
 one package with one installer.
 
 The user-facing session is the **cooperator**. It reads the repository's rules,
-looks only as far as the brief needs, and chooses the route by the acceptance
-boundary. In Codex, a small edit with its own check stays direct. A connected
-deliverable whose behavior can only be accepted as a whole stays with the Sol
-cooperator, then gets an independent Sol xhigh review of the full diff.
-Independent deliverables normally go to Luna workers at xhigh. The cooperator judges
-results, integrates independent blocks, re-plans when work is harder than it
-looked, and accepts. This 1.9.1 routing change applies to Codex; Claude Code
-keeps its existing routing and 1.8.1 payload. Routing is instruction policy,
-not runtime enforcement.
+looks only as far as the brief needs, keeps small work, and gives larger blocks to
+the worker that fits their difficulty. An independent GPT-6.2 Sol reviews what a
+worker wrote. The cooperator judges the results, integrates, re-plans when work is
+harder than it looked, and accepts. In Claude Code it is Opus with Haiku, Sonnet, and
+Opus workers. In Codex it is GPT-6.3 Astra, with OpenAI workers in the Standard profile
+and Claude workers in Hybrid. Routing is instruction policy, not runtime enforcement.
 
 No API proxy, background service, or task-management engine: an instruction
 pack with a Node.js installer. Routing and token budgets are instruction policy,
@@ -141,9 +138,7 @@ Task
 Cooperator: read the repository's rules, look as far as the brief needs
   direct   → a question, analysis, config or doc edit, a small clear change:
              it does the work, no agents
-  connected Codex deliverable → Sol owns the whole result; an independent
-             Sol xhigh reviewer checks the full diff and original contract
-  build    → one independent worker block: a fix, feature, or bug with an unknown cause
+  build    → one block for one worker, chosen by its difficulty
   pipeline → blocks with disjoint write sets, run in parallel
   │
   ▼
@@ -173,10 +168,9 @@ wait, and accept (each one rereads its whole context), the worker, the review
 of its result, and the fix rounds. The user's limits, permissions, and required
 project rules come first. The cooperator does by itself only work whose whole
 route would cost more than doing it: a question, an analysis, a config or doc edit,
-or a few lines it already knows exactly. In Codex, the acceptance boundary
-also determines ownership: one connected result stays with the Sol cooperator
-and receives independent full-diff review; independently acceptable results can
-go to Luna workers, and parts with disjoint write sets can run in parallel. The brief
+or a few lines it already knows exactly. Behavior that
+can only be accepted combined is one block for one worker; parts that are accepted
+independently and have disjoint write sets can run in parallel. The brief
 gives the goal, the boundaries, the sources, the check, and the project's
 constraints (CI steps, lint and size rules, frozen areas), each with the file
 that sets it. It does not hand over the solution or add requirements the
@@ -196,13 +190,9 @@ runs only the narrow check its brief names for its own files; a worker that
 writes alone may get the full check as its last step. A failure no block
 explains is the cooperator's to trace.
 
-**Review.** With the default policy (`reviewBlock` on), every block a light
-worker submits is reviewed before it is accepted. A connected Standard
-deliverable also gets its required independent Sol xhigh full-diff review,
-regardless of `reviewBlock`; only an explicit user prohibition overrides that
-route. The reviewer is GPT-6.2 Sol
-in the Codex presets and in Claude Hybrid (through the Codex CLI from Claude
-Code), or opus in Claude Standard and Enhanced. The cooperator chooses its
+**Review.** With the default policy (`reviewBlock` on), every block a
+worker submits is reviewed before it is accepted. The reviewer is GPT-6.2 Sol,
+from Claude Code through the Codex CLI. The cooperator chooses its
 effort for each review: high is the working level, and xhigh is for a review
 where a miss is expensive or the tracing is long (the diff changes guards or
 fallbacks the contract protects, a money, auth, security, migration, or
@@ -249,57 +239,54 @@ or sleeping. Workers send their packet, a blocker, or a contract question, not
 progress messages. In Codex, the cooperator also reads the clock at its turns
 to know when the progress critic is due; nothing sleeps for it.
 
+## Models by difficulty
+
+Work is hard when one of these holds: constraints that interact, long tracing or a
+cause that is not known, open local design, a behavior contract with guards and
+fallbacks to work out from the code, or a money, auth, security, migration, or
+concurrency path. Size alone does not make it hard. Everything else is ordinary.
+
+The cooperator judges each block; there is no profile for easy or hard work. Your explicit
+model, effort, or budget wins.
+
 ## Claude Code
 
-| Role | Standard | Enhanced | Hybrid (default) |
-| --- | --- | --- | --- |
-| Cooperator (your session) | `opus` medium | `opus` high | `opus` high |
-| Probe | `haiku`, `sonnet` for judgment | `sonnet` | `haiku` |
-| Worker | `sonnet` high | `sonnet`, `opus` for non-trivial blocks | `haiku` xhigh |
-| Worker ladder | `sonnet` → `opus` | `sonnet` → `opus` | `haiku` → Codex GPT-6.2 Sol xhigh → `opus` |
-| Audit lens (on demand) | `haiku` xhigh | `haiku` xhigh | Codex GPT-6 Luna xhigh |
-| Block review | `opus` high or xhigh | `opus` high or xhigh | Codex GPT-6.2 Sol high or xhigh |
-| Stage acceptance | `opus` high or xhigh | `fable` high (fallback `opus` high) | Codex GPT-6.2 Sol high or xhigh |
+| Role | Ordinary | Hard |
+| --- | --- | --- |
+| Cooperator (your session) | `opus` high | same |
+| Worker | `sonnet` medium; `haiku` xhigh for an exact mechanical edit | `sonnet` high; `opus` medium or high when the reasoning itself is the hard part |
+| Review | Codex GPT-6.2 Sol high | Codex GPT-6.2 Sol xhigh |
+| Probe | `haiku` | `sonnet` |
+| Audit lens (on demand) | `haiku` xhigh | same |
 
-Worker budgets per block: `haiku` 120 tool calls per run and 360 per block,
-3 attempts, 400k tokens; `sonnet` and Codex Sol 3 attempts, 500k tokens; `opus`
-3 attempts, then the cooperator re-plans or asks you. Native turn limits are
-separate from tool-call budgets. Alias resolutions dated 2026-10-20 are recorded
-in `profiles.json`; actual availability and routing depend on the runtime and
-account. Hybrid is the default. It needs the `codex` CLI on PATH and logged in;
-without it, Hybrid keeps `haiku` workers and runs the reviews on `opus` high
-through Agent, marked as the fallback. Standard and Enhanced run only when you
-choose them, never as an automatic replacement for Hybrid. Codex runs go through the bundled
-`codex-run.mjs` wrapper. The kit is opt-in: an ordinary session spawns nothing.
-The installed Claude routing policy is 1.13.0.
+A worker that exhausts its budget hands over: `haiku` → `sonnet` → `opus`. Budgets per
+block: `haiku` 120 tool calls per run and 360 per block, 3 attempts, 400k tokens;
+`sonnet` 3 attempts, 500k tokens; `opus` 3 attempts, then the cooperator re-plans or
+asks you. Aliases resolve to Opus 5.6, Sonnet 5.6, and Haiku 5.5 (checked 2026-12-22).
+Reviews need the `codex` CLI on PATH and logged in; without it they run on `opus` high,
+marked as the fallback. The kit is opt-in: an ordinary session spawns nothing. The
+installed Claude routing policy is 1.15.0.
 Details: [docs/claude-code.md](docs/claude-code.md).
 
 ## Codex
 
-| Role | Economy (default) | Standard |
+| Role | Ordinary | Hard |
 | --- | --- | --- |
-| Cooperator (your session) | GPT-6.2 Sol high | GPT-6.2 Sol high |
-| Probe | Luna medium, Sol for judgment | same |
-| Independent worker blocks | Luna xhigh | Luna xhigh |
-| Connected deliverable | Sol authors the whole result and independent Sol xhigh reviews the full diff | same |
-| Worker ladder | Luna → Sol | Luna → Sol |
-| Audit lens (on demand) | Luna xhigh | same |
-| Progress critic (build/pipeline, from 45 minutes) | Sol xhigh | same |
-| Block review | Sol high or xhigh | same |
-| Stage acceptance | Sol high or xhigh, only for an integration part no block review covered | same |
+| Cooperator (your session) | GPT-6.3 Astra medium | same; high by your choice |
+| Worker, `workforce-standard` (default) | GPT-6.2 Sol high | GPT-6.3 Astra low or medium |
+| Worker, `workforce-hybrid` | Claude Sonnet 5.6 medium | Sonnet 5.6 high; Opus 5.6 medium or high when the reasoning itself is the hard part |
+| Review | GPT-6.2 Sol high | GPT-6.2 Sol xhigh |
+| Probe | GPT-6.2 Sol low | GPT-6.2 Sol medium |
+| Audit lens (on demand) | GPT-6.2 Sol high | same |
+| Progress critic (from 45 minutes) | GPT-6.2 Sol xhigh | same |
 
-Worker budgets per block: Luna 600 tool calls per run, 1800 per block, 3 attempts,
-400k tokens, then Sol xhigh; Sol 3 attempts, 500k tokens, then the cooperator
-re-plans or asks you. Economy is the default. Without an explicit profile, task
-choice, or standing preference, Codex selects Complex automatically for a
-genuinely difficult independently delegated block; Sol uses low, medium, or high
-effort according to the task. Large mechanical volume alone does not qualify.
-Enhanced was removed in policy 1.12.0;
-a stored or launched choice of it runs as Standard. Native launch layers:
-`codex -p workforce-economy`, `workforce-standard`, and `workforce-complex`. All
-three set the agent wait: a wait returns as soon as an agent sends a message or
-finishes, and otherwise lasts 20 minutes. A prompt never changes the running model.
-No profile uses GPT-6.2 Astra.
+Two launch layers: `codex -p workforce-standard` and `codex -p workforce-hybrid`. Hybrid
+runs only when you choose it and needs the `claude` CLI on PATH and signed in; without it
+the Standard workers take over and the report says so. A worker that exhausts its budget
+(3 attempts, 500k tokens) hands over: Sol → Astra, or Sonnet → Opus; then the cooperator
+re-plans or asks you. Economy, Complex, and Enhanced were removed; a stored choice of one
+runs as Standard. A prompt never changes the running model. The installed Codex routing
+policy is 1.19.0.
 A build or pipeline gets one read-only progress critic after 45 minutes of work,
 then every 45 minutes and at once after a compaction, a third identical failure,
 or a check period with nothing closed. It checks with a fresh context whether the
@@ -307,11 +294,6 @@ work still moves toward your outcome or has dug in (the same action repeated, a
 detour that closes nothing you asked for, a context compacted again and again)
 and names one remedy, which the cooperator applies or answers. It does not
 replace block or stage review. Claude's workflow is unchanged.
-The optional `codex-workforce-owner` command explicitly selects the connected
-single-owner route for one task. It launches the `workforce-standard` profile
-and appends the packaged owner instructions; ordinary Codex Standard chooses
-the same route from the task's acceptance boundary, so this command is not needed
-for that routing. It is not invoked automatically.
 Details: [docs/profiles.md](docs/profiles.md) and
 [installation](docs/installation.md).
 
@@ -321,7 +303,7 @@ Details: [docs/profiles.md](docs/profiles.md) and
 | --- | --- | --- |
 | Roles | `agents/workforce-{worker,worker-lite,probe,auditor,reviewer}.md` | `agents/workforce_{worker,probe,auditor,reviewer,progress_critic}.toml` |
 | Skills | `skills/workforce-*/` | `skills/workforce-*/` (including `workforce-progress-critic`), linked into `~/.agents/skills` |
-| Launch layers | none | `workforce-{standard,economy,complex}.config.toml` |
+| Launch layers | none | `workforce-{standard,hybrid}.config.toml` |
 | Policy and manifest | `claude-workforce/profiles.json`, `manifest.json` | `codex-workforce/profiles.json`, `manifest.json` |
 | Instructions | marked block in `CLAUDE.md` | marked block in `AGENTS.md` (or `AGENTS.override.md`) |
 

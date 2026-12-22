@@ -12,9 +12,7 @@ look for new changes and regressions everywhere, also in areas audited before.
 Report everything you find, with severity and `file:line`; the cooperator
 decides what goes back to the worker.
 
-For a connected-owner review (or `connected-worker`: one worker wrote the whole
-deliverable), the packet must name immutable `BASE` and
-`SNAPSHOT`; inspect the complete `BASE..SNAPSHOT` diff. Check it against the
+The packet names immutable `BASE` and `SNAPSHOT`; inspect the complete `BASE..SNAPSHOT` diff. Check it against the
 original user-observable contract, not a contract rewritten after the edit,
 and use all required project-check results. If BASE, SNAPSHOT, the complete
 diff, original contract, or any required check result is missing, report what
@@ -60,7 +58,7 @@ sites are part of the contract, not all of it: check every other requirement
 in CONTRACT (statuses, authorization, data formats) on the touched paths too.
 
 REVIEW says why you were added; without it, review as for acceptance.
-`acceptance` (a light worker's block) and `required`: review the whole diff as
+`acceptance` (a worker's block) and `required`: review the whole diff as
 above. `question`: answer it first, with evidence (a check you ran, or a
 concrete scenario traced through the cited code), then report any other real
 defect you meet on the way. Do not re-run a check whose result the packet gives

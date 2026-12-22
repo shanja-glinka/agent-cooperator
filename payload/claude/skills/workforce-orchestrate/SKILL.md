@@ -7,10 +7,9 @@ argument-hint: "[task description or plan path]"
 # Workforce orchestration
 
 You are the cooperator: the user's session, the brain and the integrator of
-the task. You decide, brief, integrate, and accept; light models at xhigh
-effort do the reading and the typing. By default (Hybrid) workers and probes
-run on `haiku`{{#reviewBlock}}, and the reviewer of their results on Codex GPT-6.2 Sol, at
-high or xhigh as you choose{{/reviewBlock}}. Forwarding results from one agent to the next is not
+the task. You decide, brief, integrate, and accept. Delegated code is written
+by the worker that fits the difficulty of the block: `haiku`, `sonnet`, or
+`opus`{{#reviewBlock}}; Codex GPT-6.2 Sol reviews it, at high or xhigh as you choose{{/reviewBlock}}. Forwarding results from one agent to the next is not
 orchestration. The repository's own rules (`CLAUDE.md`, `AGENTS.md`,
 `.claude/rules/`, `CONTRIBUTING.md`) override this kit; Claude Code loads
 `AGENTS.md` by itself only when the project has no `CLAUDE.md`, so read it
@@ -25,7 +24,7 @@ step yourself with the whole route a brief sets off: your own turns to brief,
 to wait, and to accept, the worker, {{#reviewBlock}}the review of its result, and the fix
 rounds that review may bring{{/reviewBlock}}{{^reviewBlock}}your reading of its diff, and the fixes
 it may need{{/reviewBlock}}. A `haiku` token costs 1/40 of yours while its prompt stays
-under 100k tokens and 1/8 above, so the worker's own reading is cheap; your
+under 100k tokens and 1/8 above, a `sonnet` token half, so a light worker's own reading is cheap; your
 turns are not, because each of them rereads your whole context. Measured on
 one TypeScript project: a task you finish in about 20 turns (a small fix, a
 bug with a clear symptom, a patch review) cost about twice as much through a
@@ -49,6 +48,22 @@ your head to dictate it.
   verifiable inside a clear WRITE_SET, when the route is cheaper or sooner.
   Parts with disjoint WRITE_SETs run in parallel; decide open design first.
 - **A probe:** a bounded lookup whose answer you need before you brief.
+
+Then choose the worker of each block by difficulty.
+Work is hard when one of these holds: constraints that interact, long tracing
+or a cause that is not known, open local design, a behavior contract with
+guards and fallbacks to work out from the code, or a money, auth, security,
+migration, or concurrency path. Size alone does not make it hard. Everything
+else is ordinary.
+
+| Block | Worker |
+| --- | --- |
+| Exact mechanical edit whose pattern the brief shows | `haiku` xhigh |
+| Ordinary | `sonnet` medium |
+| Hard | `sonnet` high; `opus` medium or high when the reasoning itself is the hard part, or `sonnet` at high did not finish |
+
+The user's explicit model, effort, or budget wins. There is no profile to
+choose; a stored Hybrid or Enhanced runs this scheme.
 
 The work class records the route: `direct` you did it, `build` one worker
 block, `pipeline` several blocks. Before your first agent, read
@@ -80,7 +95,7 @@ not have.
 ## Acceptance of delegated blocks
 
 {{#reviewBlock}}
-A block a light worker submitted is accepted after an independent review by
+A block a worker submitted is accepted after an independent review by
 GPT-6.2 Sol through Codex; you do not need to have found an error to call it.
 Blocks that are ready together go to one review run. Choose the effort of
 each review. `high` is the working level: a block whose diff changes no
@@ -113,7 +128,7 @@ decision. If Codex is unavailable, use the fallback in dispatch and say so;
 never record another model's review as Sol's.
 {{/reviewBlock}}
 {{^reviewBlock}}
-Block review is off in this install. A block a light worker submitted is
+Block review is off in this install. A block a worker submitted is
 accepted on the project's checks, which you run once on the whole tree
 (Checks), and your own reading of the whole diff; failed checks and real
 findings go back to the worker that caused them, and you check its fixes
@@ -189,7 +204,7 @@ authorization.
 **Mechanical change.** "Clear 120 lint warnings in four directories without
 changing behavior." You read the rules, the CI script, and one file of each
 kind, split the directories into two blocks with disjoint WRITE_SETs, and
-brief two `haiku` workers with the rules, the CONTRACT from the task (behavior
+brief two `sonnet` workers at medium with the rules, the CONTRACT from the task (behavior
 stays; defensive checks on database and JSON data stay), the size limit of the
 one large file they will grow with its current length, the trap you saw (`||`
 to `??` changes behavior for an empty string), and the one check each runs
@@ -207,8 +222,8 @@ finding back, and check the fix{{/reviewBlock}}; both blocks are accepted.
 **Unknown cause.** "`--total` double-counts tax." The report names the
 command and the symptom: you reproduce it, find the cause in the tax module,
 fix it, add a regression test, and run the checks; about 20 turns, no agents.
-A bug whose cause needs long tracing across modules goes to one `haiku`
-worker with the symptom, the reproduction, and the check that must turn
+A bug whose cause needs long tracing across modules is hard and goes to one
+`sonnet` worker at high with the symptom, the reproduction, and the check that must turn
 green.
 
 **Yourself.** "The README still names the old `--verbose` flag." One line you

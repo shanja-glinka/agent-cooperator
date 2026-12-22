@@ -21,8 +21,6 @@ session's available agent types and that `/workforce-orchestrate` is listed.
 
 ## Live check (explicit request only)
 
-Inherit the task's PROFILE; otherwise use the default profile, Hybrid, without
-a question.
 Choose a bounded read-only question and a run token, and record them in the task
 state. In one message spawn two probes:
 
@@ -30,7 +28,7 @@ state. In one message spawn two probes:
 - an independent `workforce-probe` with `model: "sonnet"` to check a different
   bounded fact.
 
-Pass PROFILE, ROOT, the token, exact scope, and the no-write, no-children
+Pass ROOT, the token, exact scope, and the no-write, no-children
 constraints. While they run, read the installation manifest without duplicating
 their work. Obtain both results, verify the token and evidence, then send one
 related follow-up to the haiku probe with SendMessage and await its reply.
@@ -41,12 +39,12 @@ runtime evidence), child results, and the follow-up. Complete or stop all childr
 before returning. This is installation smoke, not product acceptance and not a
 benchmark of cost savings.
 
-## Hybrid check (explicit request only)
+## Codex check (explicit request only)
 
-When the user asks to check Hybrid, also run one Codex auditor through the
-runner from `references/tools.md`: write a tiny packet (LENS: task, a one-line
+When the user asks to check the Codex reviewer, also run one review through the
+runner from `references/tools.md`: write a tiny packet (MODE: block, a one-line
 SCOPE, the run token, "report FINDINGS: none if nothing is wrong") to a scratch
-file, start `codex-run.mjs --role audit` with Bash `run_in_background: true`,
+file, start `codex-run.mjs --role review` with Bash `run_in_background: true`,
 and wait for the notification without polling. Then resume the thread once with
 `--resume <threadId>` and a one-line follow-up. Report PASS / FAIL separately
 for: `codex` on PATH, runner exit status `ok`, thread id present, the token in

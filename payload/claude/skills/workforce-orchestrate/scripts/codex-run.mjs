@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runs one Codex auditor, reviewer, or escalated worker turn for the Claude Workforce hybrid profile.
+// Runs one Codex reviewer or auditor turn for Claude Workforce.
 // The process always exits: stdin is a file (EOF guaranteed), approvals are off,
 // and a watchdog kills a run that goes silent, asks for input, or runs too long.
 // The cooperator launches it in the background and reads <name>.result.json.
@@ -8,18 +8,17 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const USAGE = `usage: codex-run.mjs --role audit|review|work --name NAME --packet FILE --cd ROOT --out DIR
+const USAGE = `usage: codex-run.mjs --role audit|review --name NAME --packet FILE --cd ROOT --out DIR
   [--model M] [--effort E] [--resume THREAD_ID [--baseline PREVIOUS_RESULT_JSON]]
   [--idle-minutes 15] [--timeout-minutes 60]
   [--keep-user-config] [--codex-bin PATH]`;
 
-const DEFAULT_MODEL = { audit: 'gpt-6-luna', review: 'gpt-6.2-sol', work: 'gpt-6.2-sol' };
-// A review runs at high unless the cooperator asks for xhigh (--effort); light auditors and an
-// escalated worker run at xhigh.
-const DEFAULT_EFFORT = { audit: 'xhigh', review: 'high', work: 'xhigh' };
-const SKILL = { audit: 'workforce-audit', review: 'workforce-review', work: 'workforce-worker' };
-// Auditors and reviewers only read; a worker escalated from haiku edits its WRITE_SET.
-const SANDBOX = { audit: 'read-only', review: 'read-only', work: 'workspace-write' };
+const DEFAULT_MODEL = { audit: 'gpt-6.2-sol', review: 'gpt-6.2-sol' };
+// Both run at high unless the cooperator asks for xhigh (--effort).
+const DEFAULT_EFFORT = { audit: 'high', review: 'high' };
+const SKILL = { audit: 'workforce-audit', review: 'workforce-review' };
+// Both only read.
+const SANDBOX = { audit: 'read-only', review: 'read-only' };
 const INPUT_REQUEST = /approval|request_user_input|user_input|elicitation/i;
 
 function parseArgs(argv) {
@@ -46,7 +45,7 @@ function parseArgs(argv) {
   for (const key of ['role', 'name', 'packet', 'cd', 'out']) {
     if (!options[key]) fail(`missing --${key}`);
   }
-  if (!SKILL[options.role]) fail(`--role must be audit, review, or work`);
+  if (!SKILL[options.role]) fail(`--role must be audit or review`);
   if (!/^[\w.-]+$/.test(options.name)) fail('--name may contain letters, digits, dot, dash, underscore');
   if (options.baseline && !options.resume) fail('--baseline needs --resume');
   options.model ??= DEFAULT_MODEL[options.role];

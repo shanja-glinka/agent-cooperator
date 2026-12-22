@@ -151,14 +151,10 @@ test('update installs the real Claude payload and preserves user CLAUDE.md text'
 
   const policy = JSON.parse(await fs.readFile(path.join(fixture.home, 'claude-workforce', 'profiles.json'), 'utf8'));
   assert.equal(policy.runtime, 'claude-code');
-  assert.equal(policy.selectionRules.default, 'hybrid');
+  assert.equal(policy.selectionRules.default, 'standard');
   assert.deepEqual(Object.keys(policy.workClasses), ['direct', 'build', 'pipeline']);
-  for (const name of ['standard', 'enhanced']) {
-    const { model, effort, effortUp, effortByBlock } = policy.profiles[name].worker;
-    assert.deepEqual([model, effort, effortUp, Object.keys(effortByBlock)], ['sonnet', 'medium', 'high', ['medium', 'high']]);
-  }
-  assert.match(dispatch, /`sonnet`, medium or high by block/);
-  assert.deepEqual(policy.profiles.hybrid.workerLadder, ['haiku', 'codex:gpt-6.2-sol', 'opus']);
+  assert.match(dispatch, /`sonnet`, medium \(`workforce-worker`\)/);
+  assert.deepEqual(policy.profiles.standard.workerLadder, ['haiku', 'sonnet', 'opus']);
   assert.equal(policy.workerBudgets.haiku.tokenCeiling, 400000);
   assert.equal(policy.workerBudgets.sonnet.tokenCeiling, 500000);
   const lite = await fs.readFile(path.join(fixture.home, 'agents', 'workforce-worker-lite.md'), 'utf8');
@@ -168,21 +164,19 @@ test('update installs the real Claude payload and preserves user CLAUDE.md text'
   assert.equal(policy.profiles.standard.auditor.effort, 'xhigh');
   assert.match(policy.profiles.standard.auditor.mode, /^on-demand/);
   assert.deepEqual(policy.policy, { reviewBlock: true, reviewStage: true });
-  const hybrid = policy.profiles.hybrid;
-  assert.equal(hybrid.orchestrator.effort, 'high');
-  assert.equal(hybrid.worker.model, 'haiku');
-  assert.equal(hybrid.worker.effort, 'xhigh');
+  const scheme = policy.profiles.standard;
+  assert.equal(scheme.orchestrator.effort, 'high');
+  assert.deepEqual(Object.fromEntries(['mechanical', 'ordinary', 'hard', 'hardest'].map((l) => [l, `${scheme.worker[l].model} ${scheme.worker[l].effort}`])), { mechanical: 'haiku xhigh', ordinary: 'sonnet medium', hard: 'sonnet high', hardest: 'opus medium' });
   // Policy 1.12.0: the reviewer stays Sol; the cooperator chooses its effort, high or xhigh, for each review.
-  assert.deepEqual([hybrid.blockReviewer.effort, hybrid.blockReviewer.effortUp], ['high', 'xhigh']);
+  assert.deepEqual([scheme.blockReviewer.effort, scheme.blockReviewer.effortUp], ['high', 'xhigh']);
   assert.ok(policy.review.delegatedBlocks.includes('gpt-6.2-sol'));
-  assert.deepEqual([hybrid.auditor.runtime, hybrid.auditor.model, hybrid.auditor.effort], ['codex-cli', 'gpt-6-luna', 'xhigh']);
-  assert.deepEqual([hybrid.blockReviewer.model, hybrid.stageReviewer.model], ['gpt-6.2-sol', 'gpt-6.2-sol']);
-  assert.equal(hybrid.codexRunner.script, `${portable(fixture.home)}/skills/workforce-orchestrate/scripts/codex-run.mjs`);
+  assert.deepEqual([scheme.blockReviewer.model, scheme.stageReviewer.model], ['gpt-6.2-sol', 'gpt-6.2-sol']);
+  assert.equal(scheme.codexRunner.script, `${portable(fixture.home)}/skills/workforce-orchestrate/scripts/codex-run.mjs`);
   await fs.access(path.join(fixture.home, 'skills', 'workforce-orchestrate', 'scripts', 'codex-run.mjs'));
   await fs.access(path.join(fixture.home, 'skills', 'workforce-orchestrate', 'scripts', 'accept.mjs'));
-  assert.deepEqual([hybrid.stageReviewer.effort, hybrid.stageReviewer.effortUp], ['high', 'xhigh']);
+  assert.deepEqual([scheme.stageReviewer.effort, scheme.stageReviewer.effortUp], ['high', 'xhigh']);
   assert.ok(policy.review.contract.includes('CONTRACT') && policy.review.conditions.includes('accepted_if'));
-  assert.deepEqual((await runCommand('status', options)).routing.slice(1), ['hybrid (default): worker haiku xhigh; block review gpt-6.2-sol high/xhigh; stage review gpt-6.2-sol high/xhigh; ladder haiku → codex:gpt-6.2-sol → opus']);
+  assert.deepEqual((await runCommand('status', options)).routing.slice(1), ['standard (default): mechanical haiku xhigh, ordinary sonnet medium, hard sonnet high, hardest opus medium/high; block review gpt-6.2-sol high/xhigh; stage review gpt-6.2-sol high/xhigh; ladder haiku → sonnet → opus']);
   const auditor = await fs.readFile(path.join(fixture.home, 'agents', 'workforce-auditor.md'), 'utf8');
   assert.match(auditor, /\neffort: xhigh\n/);
   assert.match(auditor, /\ndisallowedTools: Agent, Edit, Write, NotebookEdit\n/);

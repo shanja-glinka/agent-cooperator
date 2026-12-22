@@ -8,7 +8,7 @@ by this kit: `workforce_worker`, `workforce_probe`, `workforce_auditor`,
 
 ```json
 { "task_name": "consumer_cutover", "agent_type": "workforce_worker",
-  "model": "gpt-6-luna", "reasoning_effort": "xhigh",
+  "model": "gpt-6.2-sol", "reasoning_effort": "high",
   "fork_turns": "none", "message": "<work packet>" }
 ```
 
@@ -36,7 +36,7 @@ list, the task state file, evidence sources, and `PROGRESS_SINCE_LAST`.
 
 ```json
 { "task_name": "audit_conventions", "agent_type": "workforce_auditor",
-  "model": "gpt-6-luna", "reasoning_effort": "xhigh",
+  "model": "gpt-6.2-sol", "reasoning_effort": "high",
   "fork_turns": "none", "message": "<packet with LENS, SNAPSHOT, SCOPE, PROJECT_RULES, prior rounds>" }
 ```
 
@@ -54,8 +54,8 @@ list, the task state file, evidence sources, and `PROGRESS_SINCE_LAST`.
   due while you wait on `wait_agent` runs at your next turn. No agent sleeps
   for it, and `wait_agent`'s timeout is not a timer. At the goal's end or on
   the user's stop, `interrupt_agent` the critic.
-- Escalation is a fresh spawn on the next tier (`"model": "gpt-6.2-sol"` after
-  Luna) with the escalation packet; Sol is the top tier. Once a worker's
+- Escalation is a fresh spawn on the next tier (`"model": "gpt-6.3-astra"`
+  after Sol) with the escalation packet; Astra is the top tier. Once a worker's
   budget is spent, ask it only for a missing HANDOFF, never for more work.
 - To wait for agents, call `wait_agent` without a short `timeout_ms`: the
   launch layers set the wait's minimum and default to 20 minutes, and a wait

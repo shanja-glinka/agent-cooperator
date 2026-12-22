@@ -1,13 +1,11 @@
 # Profiles, models, and task ownership
 
-The product name and role names are independent of model generations. Codex uses
-GPT-6.2 Sol and GPT-6 Luna. This 1.9.1 release updates Codex task routing; the
-Claude Code payload remains the one shipped with 1.8.1. See
-[claude-code.md](claude-code.md) for its profile table and [research.md](research.md)
-for the evidence behind it. The progress critic is Codex-only. Codex has no
-GPT-6.2 Astra route or Enhanced profile. Stage review runs only for an integration
-part no block review covered. The cooperator runs project-wide checks once per
-iteration and sends each failure to the worker that owns the failing file.
+In Codex, GPT-6.3 Astra is the cooperator, at medium by default and at high by choice.
+There are two profiles, and they differ only in who writes delegated code: OpenAI models
+in Standard, Claude models in Hybrid. Easy and hard work have no profile of their own:
+the cooperator picks the worker and the effort of the review from the difficulty of each
+block. Claude Code has one scheme and no profiles; see [claude-code.md](claude-code.md).
+[research.md](research.md) has the evidence. The progress critic is Codex-only.
 
 [`payload/codex/profiles.json`](../payload/codex/profiles.json) is the machine-readable routing
 policy. [`dispatch.md`](../payload/codex/skills/workforce-orchestrate/references/dispatch.md)
@@ -17,79 +15,66 @@ The [orchestration skill](../payload/codex/skills/workforce-orchestrate/SKILL.md
 defines action selection, open obligations, and completion; profiles recommend the
 model and effort for an action within those requirements.
 
+## Difficulty
+
+Work is hard when one of these holds: constraints that interact, long tracing or a
+cause that is not known, open local design, a behavior contract with guards and
+fallbacks to work out from the code, or a money, auth, security, migration, or
+concurrency path. Size alone does not make it hard. Everything else is ordinary.
+
+| Role | Ordinary | Hard |
+| --- | --- | --- |
+| Cooperator | GPT-6.3 Astra medium | same; high by your choice |
+| Worker, Standard | GPT-6.2 Sol high | GPT-6.3 Astra low; medium with open design, or when low did not finish |
+| Worker, Hybrid | Claude Sonnet 5.6 medium | Sonnet 5.6 high; Opus 5.6 medium or high when the reasoning itself is the hard part |
+| Block and stage review | GPT-6.2 Sol high | GPT-6.2 Sol xhigh |
+| Probe | GPT-6.2 Sol low | GPT-6.2 Sol medium |
+| Audit lens (on demand) | GPT-6.2 Sol high | same |
+| Progress critic | GPT-6.2 Sol xhigh | same |
+
+Small work stays with the cooperator: an independently provable edit, or a task of about
+20 turns. Behavior that can only be accepted combined goes whole to one worker.
+Deliverables with their own end-to-end acceptance and checks may go to separate workers;
+do not split shared behavior just to parallelize it. Stage review runs only for an
+integration part no block review covered. A build or pipeline gets one progress critic
+from 45 minutes of work on, every 45 minutes and after each compaction; it checks whether
+the work still moves toward the user's outcome and does not replace review.
+
+The table is a starting recommendation. Your explicit model, effort, or budget wins.
+
 ## Standard
 
-Economy and Standard are optional starting recommendations, not exhaustive or
-binding model/effort schedules. Choosing a profile expresses an approach preference;
-it does not by itself require its exact models, efforts, or team composition. Adapt
-routing to the task, available capabilities, and user limits, or use a custom setup
-without a named profile. Only separately explicit model/effort/budget constraints
-make those settings mandatory. Keep review independence and verification requirements.
+Standard is the default, for unattended runs too. Launch it with
+`codex -p workforce-standard`, or just start the task.
 
-Standard is the user's choice. GPT-6.2 Sol high owns orchestration and GPT-6 Luna
-handles read-only lookups (Sol when judgment is needed). Choose authorship by the
-deliverable's acceptance boundary:
+## Hybrid
 
-- A small, independently provable edit with its own check stays with the
-  cooperator; it has no default reviewer.
-- A connected deliverable whose semantic preservation can only be accepted on
-  combined behavior stays with the Sol cooperator as sole author. After project
-  checks pass, a fresh independent Sol reviewer at xhigh reads the whole immutable
-  diff, the original observable contract, and the check results. This review is
-  independent of `reviewBlock`; an explicit user prohibition on review overrides
-  it. Corrections are checked by the same reviewer on the delta after affected
-  checks pass.
-- Genuinely independent deliverables with their own end-to-end acceptance and
-  checks may go to Luna workers at xhigh. Do not split shared behavior just to
-  parallelize it. General delegated block and stage reviews follow the installed
-  switches.
+Hybrid is your explicit choice: `codex -p workforce-hybrid`, or a request for Claude
+workers. It sends the delegated code to Claude, so the kit never picks it by itself.
 
-A build or pipeline gets one Sol xhigh progress critic from 45 minutes of work on,
-every 45 minutes and after each compaction. It checks whether the work still moves
-toward the user's outcome. Stage review, also on Sol, runs only for an integration
-part no block review covered.
+Codex has no native Claude agents, so the workers run through the bundled
+`claude-run.mjs`: the packet goes in from a file, the run always ends (20 minutes of
+silence or 90 minutes in total), and `<name>.result.json` says whether it is a result.
+It needs the `claude` CLI on PATH and signed in; the Claude edition of the kit is not
+required. A worker has the rights of the shell that starts it. When Claude is
+unavailable, the block runs on the Standard worker and the report says so. The
+[hybrid reference](../payload/codex/skills/workforce-orchestrate/references/hybrid.md)
+has the commands.
 
-## Enhanced (removed)
+## Removed profiles
 
-Enhanced was removed in policy 1.12.0. A stored or launched choice of it runs as
-Standard.
-
-## Economy
-
-Economy is the default preset. It applies when nothing else does, including
-unattended runs. You can also launch it explicitly with `codex -p workforce-economy`
-or keep it as a standing preference. Sol high is the cooperator: it thinks, judges,
-and integrates. Luna xhigh is the worker, reading and typing at xhigh; Sol
-reviews the blocks Luna submits (`reviewBlock` on, the default), at high or xhigh
-as the cooperator chooses for each review. Luna also
-runs an audit lens when an area needs one. A build or pipeline gets one Sol xhigh
-progress critic from 45 minutes of work on, every 45 minutes and after each
-compaction: it checks whether the work still moves toward the user's outcome or
-has dug in. The critic does not replace review. Sol is the stage reviewer, and only for an
-integration part no block review covered (`reviewStage` on). A Luna
-worker has 600 tool calls per run, 1800 per block, three attempts, and 400k tokens
-per block; a block that exhausts it moves to Sol xhigh.
-
-## Complex
-
-Complex is Codex routing for a genuinely difficult, independently acceptable
-delegated block: interacting constraints, complex concurrency, long tracing, or
-bounded design decisions. In the absence of an explicit profile, active task
-choice, or applicable standing preference, Codex uses Economy for described work
-and selects Complex automatically when that difficult-block criterion applies;
-large mechanical volume alone is not enough.
-The cooperator remains on Sol and chooses low, medium, or high effort for each
-Sol worker from the task. An explicit Economy or Standard choice takes precedence.
-A connected deliverable stays with the Sol owner route, and an explicit
-`codex-workforce-owner` launch keeps its single Sol author even when Complex might
-otherwise apply.
+Economy and Complex were removed in policy 1.19.0, Enhanced in 1.12.0. A stored choice of
+one runs as Standard. `codex -p workforce-economy` and `codex -p workforce-complex` no
+longer exist after an update, and neither does the `codex-workforce-owner` command.
 
 ## Worker ladder and handoff
 
-| Tier | Tool calls | Attempts | Token ceiling | Next tier |
-| --- | --- | --- | --- | --- |
-| Luna | 600 per run, 1800 per block | 3 | 400k | Sol xhigh |
-| Sol | no cap | 3 | 500k | the cooperator re-plans or asks you |
+| Tier | Attempts | Token ceiling | Next tier |
+| --- | --- | --- | --- |
+| Sol (Standard) | 3 | 500k | Astra |
+| Astra (Standard) | 3 | 500k | the cooperator re-plans or asks you |
+| Claude Sonnet (Hybrid) | 3 | 500k | Opus high |
+| Claude Opus (Hybrid) | 3 | 500k | the cooperator re-plans or asks you |
 
 Only a run that ends without a result spends an attempt: the worker hit its
 BUDGET, returned `STATUS: handoff`, or its fix left the finding open. A
@@ -106,7 +91,7 @@ with more effort, a different route, or a split or re-scoped block), and spawns
 the next tier fresh with the original packet, APPROACH, and HANDOFF only.
 Earlier reports, review rounds, and transcripts stay with the cooperator. The
 [dispatch reference](../payload/codex/skills/workforce-orchestrate/references/dispatch.md)
-has the details, including the auditor handoff at 400k.
+has the details.
 
 ## Selection contract
 
@@ -115,13 +100,8 @@ This selection contract applies to Codex. Claude Code keeps its own routing in
 
 Reuse an explicit task or native launch profile, active task choice, or applicable
 standing preference; explicit model, effort, and budget limits remain binding.
-Otherwise Codex uses Economy for described work, including autonomous instructions
-and unattended execution. When a genuinely difficult independently acceptable
-delegated block meets the Complex criterion above, the cooperator selects Complex
-for that block without asking the user. A connected deliverable follows the
-same single-owner route across profiles and in an unprofiled session. An explicit `codex-workforce-owner` launch selects
-the same single-owner route. Preserve the applicable choice and its source across
-continuations.
+Otherwise Codex uses Standard, including autonomous instructions and unattended
+execution. Preserve the applicable choice and its source across continuations.
 
 Ask once only for long-running, multi-stage work with substantial unresolved solution
 choices and material approach or resource impact, when no explicit choice or
@@ -130,38 +110,33 @@ dependent work. Continue independent authorized prerequisites. Duration, product
 risk, urgency, and step count alone do not justify asking the user to choose a profile.
 
 The installer does not change base model settings or invent a permanent user preference.
-Economy is a routing default, not evidence that the running model changed. Examples:
+Standard is a routing default, not evidence that the running model changed. Examples:
 
 ```text
 Create and verify backups, then enable the maintenance page. Work autonomously.
 Fix the described validation error.
-Use Standard. Resolve the ambiguous contract, then complete the migration.
+Use Hybrid. Resolve the ambiguous contract, then complete the migration.
 Plan and implement a new platform across multiple stages; architecture is undecided.
 Analyze these options only. Do not edit files.
 ```
 
-The first two proceed without a profile question; the third honors Standard; the
+The first two proceed without a profile question; the third honors Hybrid; the
 fourth qualifies for a question only if no existing choice or automatic route
 resolves its substantial design uncertainty; the fifth remains analysis-only.
 
 ## Actual model settings
 
-Current Codex CLI supports named config layers. The kit installs three optional layers:
+Current Codex CLI supports named config layers. The kit installs two optional layers:
 
 ```sh
 codex -p workforce-standard
-codex -p workforce-economy
-codex -p workforce-complex
+codex -p workforce-hybrid
 ```
 
-For one explicitly selected connected deliverable, the package also provides
-`codex-workforce-owner`. It launches Codex with `workforce-standard` and appends a
-packaged instruction that assigns the full task to one Sol author followed by an
-independent Sol xhigh full-diff review. The command takes the task as one argument;
-its `exec` form forwards native Codex options. It is optional and is not invoked by
-ordinary installed instructions. See [installation](installation.md).
+Each starts Astra at medium. For work whose block boundaries, contracts, or concurrency
+are themselves hard to decide, add `-c model_reasoning_effort="high"`.
 
-All three layers set `[features.multi_agent_v2]` wait limits: a wait returns as soon as an
+Both layers set `[features.multi_agent_v2]` wait limits: a wait returns as soon as an
 agent sends a message or finishes, and otherwise lasts 20 minutes.
 
 Launching one is an explicit profile choice. It sets the root model/effort for that
@@ -235,7 +210,7 @@ with no extra reviewer call.
 
 Every implementation packet includes the user's original outcome, an acceptance
 example, exact inputs, ownership, and intermediate results that do not count as done.
-With `reviewBlock` on (the default), every block a light worker submits is
+With `reviewBlock` on (the default), every block a worker submits is
 reviewed before it is accepted, and blocks ready together share one review run;
 the review reads the whole diff. With `reviewBlock` off, the cooperator accepts
 the block on its checks and its own reading of the whole diff. A stage review on

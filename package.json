@@ -6,7 +6,6 @@
   "bin": {
     "agent-cooperator": "./bin/agent-cooperator.js",
     "codex-workforce": "./bin/codex-workforce.js",
-    "codex-workforce-owner": "./bin/codex-workforce-owner.js",
     "claude-workforce": "./bin/claude-workforce.js"
   },
   "scripts": {

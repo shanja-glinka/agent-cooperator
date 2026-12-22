@@ -53,7 +53,7 @@ sites are part of the contract, not all of it: check every other requirement
 in CONTRACT (statuses, authorization, data formats) on the touched paths too.
 
 REVIEW says why you were added; without it, review as for acceptance.
-`acceptance` (a light worker's block) and `required`: review the whole diff as
+`acceptance` (a worker's block) and `required`: review the whole diff as
 above. `question`: answer it first, with evidence (a check you ran, or a
 concrete scenario traced through the cited code), then report any other real
 defect you meet on the way. Do not re-run a check whose result the packet gives

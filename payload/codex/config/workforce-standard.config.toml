@@ -6,6 +6,7 @@ model_reasoning_effort = "medium"
 developer_instructions = """
 The user explicitly launched the workforce-standard config profile.
 Use PROFILE=standard for this task; do not ask them to choose the same profile again.
+When you delegate, the worker follows the difficulty of the block: gpt-6.2-sol at high for ordinary work, gpt-6.3-astra at low or medium for hard work.
 Whether to delegate follows the skill; doing a step yourself is part of the profile.
 Apply {{CODEX_HOME}}/skills/workforce-orchestrate/SKILL.md for implementation work.
 For a build or pipeline, its progress critic checks progress from 45 minutes of work on;

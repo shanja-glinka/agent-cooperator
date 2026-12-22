@@ -37,7 +37,7 @@ after installing or updating. Options: `--claude-home PATH` (precedence: option,
   skills/workforce-orchestrate/references/delegation.md   read before the first agent
   skills/workforce-orchestrate/references/dispatch.md
   skills/workforce-orchestrate/references/tools.md
-  skills/workforce-orchestrate/scripts/codex-run.mjs   Codex runner (Hybrid)
+  skills/workforce-orchestrate/scripts/codex-run.mjs   Codex runner (reviews)
   skills/workforce-worker/SKILL.md               preloaded into both worker roles
   skills/workforce-probe/SKILL.md                preloaded into workforce-probe
   skills/workforce-audit/SKILL.md                preloaded into workforce-auditor
@@ -65,7 +65,7 @@ Start a task with the kit explicitly:
 
 ```text
 /workforce-orchestrate Migrate the resolver to the generated DTO and switch its consumers.
-/workforce-orchestrate Use Enhanced. Resolve the ambiguous contract, then complete the migration.
+/workforce-orchestrate Resolve the ambiguous contract, then complete the migration.
 Use workforce: fix the described validation error.   (no question; the work class decides)
 Fix the described validation error.                  (no kit: normal session)
 ```
@@ -77,7 +77,7 @@ twice.
 
 The user-facing session is the brain and the integrator. It looks only as far as
 the brief needs and does the direct work itself. Any other verifiable block goes
-to a light worker: the brain resolves the profile, writes the brief (goal,
+to a worker: the brain judges its difficulty, writes the brief (goal,
 boundaries, sources, checks, traps), spawns the role with an explicit model, and
 then judges what comes back, integrates it, and accepts.
 The [orchestration skill](../payload/claude/skills/workforce-orchestrate/SKILL.md)
@@ -90,7 +90,7 @@ defines the model, effort, and budget policy for those actions.
 | Class | Looks like | What happens |
 | --- | --- | --- |
 | `direct` | work whose whole route (brief, worker, review, fixes) would cost more than doing it: a question, an analysis, a config or doc edit, or a change of a few lines the brain already knows exactly | Done inline by the brain, with the project's checks. No agents. |
-| `build` | any other verifiable block inside a clear write set: a fix, a feature, a mechanical change of any size, reproducing a bug, or tracing a cause; an unknown cause is a good block | One light worker per block, briefed with goal, boundaries, sources, checks, and the project's constraints. A submitted block is reviewed before it is accepted (`reviewBlock` on, the default); see the rules below. |
+| `build` | any other verifiable block inside a clear write set: a fix, a feature, a mechanical change of any size, reproducing a bug, or tracing a cause; an unknown cause is a good block | One worker per block, briefed with goal, boundaries, sources, checks, and the project's constraints. A submitted block is reviewed before it is accepted (`reviewBlock` on, the default); see the rules below. |
 | `pipeline` | several blocks with disjoint write sets that need no decision from each other, after open design is decided | Plan, parallel workers, the brain reads every diff. Stage review only for an integration part no block review covered. |
 
 The brief stays a brief. It names the goal, the boundaries, the sources, the
@@ -99,27 +99,22 @@ areas), each with the file that sets it. It leaves the solution to the worker an
 adds no requirement the project does not have. The brain does not solve the task
 first to dictate it.
 
-### Profiles
+### Models by difficulty
 
-Hybrid is the default. Standard and Enhanced are optional starting recommendations,
-not binding schedules. Selection is contextual: when nothing already applies,
-Hybrid runs, autonomous and unattended runs included. Standard and Enhanced run
-only when the user chooses them, never as an automatic replacement for Hybrid;
-when Codex is unavailable, Hybrid keeps its `haiku` workers and reviews on `opus`
-high through Agent, marked as the fallback. A question is asked only for long
-multi-stage work with substantial unresolved design where nothing already
-applies.
+There are no profiles to choose. The brain picks the worker, and the effort of
+the review, from the difficulty of each block. Work is hard when one of these holds: constraints that interact, long tracing or a cause that is not known, open local design, a behavior contract with guards and fallbacks to work out from the code, or a money, auth, security, migration, or concurrency path. Size alone does not make it hard. Everything else is ordinary.
 
-| Responsibility | Standard | Enhanced | Hybrid (default) |
-| --- | --- | --- | --- |
-| Brain (this session) | `opus` medium | `opus` high | `opus` high |
-| Bounded research (`workforce-probe`) | `haiku` medium, `sonnet` when judgment is needed | `sonnet` medium | `haiku` medium |
-| Implementation | `sonnet` medium or high by block (`workforce-worker`) | `sonnet` medium or high by block, `opus` high for a block whose reasoning is itself hard | `haiku` xhigh (`workforce-worker-lite`) |
-| Worker ladder | `sonnet` → `opus` | `sonnet` → `opus` | `haiku` → Codex GPT-6.2 Sol xhigh → `opus` |
-| Unresolved design or algorithm | targeted `opus` high | bounded `fable` high block (fallback `opus` high) | the brain decides architecture, block boundaries, and interactions before briefing; the worker keeps bounded search, reproduction, and the local way to implement |
-| Audit lens (on demand) | `haiku` xhigh (`workforce-auditor`) | `haiku` xhigh (`workforce-auditor`) | Codex GPT-6 Luna xhigh |
-| Block review (MODE=block) | `opus` high or xhigh (`workforce-reviewer`) | `opus` high or xhigh (`workforce-reviewer`) | Codex GPT-6.2 Sol high or xhigh |
-| Stage review (MODE=stage), only for an integration part no block review covered | `opus` high or xhigh (`workforce-reviewer`) | `fable` high (fallback `opus` high) | Codex GPT-6.2 Sol high or xhigh |
+| Responsibility | Ordinary work | Hard work |
+| --- | --- | --- |
+| Brain (this session) | `opus` high | same |
+| Implementation | `sonnet` medium (`workforce-worker`); `haiku` xhigh (`workforce-worker-lite`) for an exact mechanical edit | `sonnet` high; `opus` medium or high when the reasoning itself is the hard part, or `sonnet` at high did not finish |
+| Block review (MODE=block) | Codex GPT-6.2 Sol high | Codex GPT-6.2 Sol xhigh |
+| Stage review (MODE=stage), only for an integration part no block review covered | Codex GPT-6.2 Sol high | Codex GPT-6.2 Sol xhigh |
+| Bounded research (`workforce-probe`) | `haiku` medium | `sonnet` medium, when judgment is needed |
+| Audit lens (on demand) | `haiku` xhigh (`workforce-auditor`) | same |
+
+Your explicit model, effort, or budget wins. Policy 1.15.0 removed the Hybrid,
+Standard, and Enhanced choice; a stored one runs this scheme.
 
 The kit routes on aliases. What they run is decided by Claude Code and the
 provider; the current resolution is recorded in `profiles.json` under
@@ -127,53 +122,27 @@ provider; the current resolution is recorded in `profiles.json` under
 
 | Alias | Resolves to (Claude API provider, checked 2026-12-22) | Price in/out per MTok | Default effort |
 | --- | --- | --- | --- |
-| `fable` | Claude Fable 5.2 (`claude-fable-5-2`) | $8 / $40 | `high` |
 | `opus` | Claude Opus 5.6 (`claude-opus-5-6`) | $4 / $20 | `medium` |
 | `sonnet` | Claude Sonnet 5.6 (`claude-sonnet-5-6`) | $2 / $10 | `medium` |
 | `haiku` | Claude Haiku 5.5 (`claude-haiku-5-5`) | $0.10 / $0.50 up to 100k prompt tokens; $0.50 / $2.50 above | `medium` (up to `xhigh`) |
-| `best` | `fable` where available, else `opus` | | |
 
 Opus 5.6 and Sonnet 5.6 replaced 5.5 behind their aliases at the same prices;
 both default to `medium` effort, so the reviewer role pins `effort: high` and a
 brain on `opus` runs at `medium` unless you set `/effort`. There is no Haiku 5.6:
-`haiku` stays Haiku 5.5. `fable` costs about 2x `opus` per token. Haiku 5.5 supports
+`haiku` stays Haiku 5.5. Haiku 5.5 supports
 effort up to `xhigh`, which is what the auditor role runs at. Legacy models
 (Opus 5.5, Sonnet 5.5, Sonnet 5, Haiku 4.5, Opus 5, Fable 5) are reachable only by full id.
 
 The session's own model is whatever the user selected; a prompt cannot change it.
-If it differs from the preset, the brain says so once and continues. The role files
+If it differs from the table, the brain says so once and continues. The role files
 declare `model: inherit` so that the `model` passed on each Agent call is what runs.
-`fable` is a reserve tier that needs a stated reason; when the account cannot use
-it, the fallback is `opus` at `high` through the existing high-effort roles.
-Claude policy 1.6.0 changes the previously documented `opus` xhigh fallback for
-stage acceptance and design to match those roles. A named profile permits this
-adaptation; a separately explicit model or effort requirement needs the required
-setting or an accepted fallback before dependent work.
+No route uses `fable`; name it yourself when you want it.
 
-### Hybrid: Claude thinks, Codex checks
+### Claude writes, Codex checks
 
-Hybrid is the default preset. `opus` at high effort is the brain: it plans,
-decides design questions before briefing, judges every finding, integrates, and
-accepts. `haiku` workers implement at xhigh; a block that exhausts a `haiku`
-worker moves to a Codex GPT-6.2 Sol xhigh worker, then to `opus`.
-An audit lens, when one runs, uses Codex GPT-6 Luna at xhigh; block and stage
-review use Codex GPT-6.2 Sol at high or xhigh, as the brain chooses for each
-review; all are read-only. Luna costs $0.10 /
-$0.50 and Sol $2 / $10 per MTok (checked 2026-10-20), so the expensive model only
-thinks. Claude policy 1.10.0 keeps the models and prices; the reviewer now
-checks each block against its CONTRACT site by site, a review can end with a
-condition that `scripts/accept.mjs` closes on the reviewed tree, and a stage
-review runs only for an integration part no block review covered. Claude
-policy 1.12.0 keeps the models too: the brain runs the project-wide checks once
-per iteration instead of every worker running them, sends each failure to the
-worker that owns the failing file, and chooses the reviewer's effort: high is
-the working level, xhigh is for a review where a miss is expensive or the
-tracing is long.
-
-Hybrid needs the `codex` CLI on PATH and logged in; the Codex edition of the kit
-is not required. Without the CLI, or if Codex is unavailable or a run fails
-twice, Hybrid keeps its `haiku` workers and falls back to `haiku` xhigh auditors
-and `opus` high review through Agent, and the report says so. If the session runs at medium
+Reviews need the `codex` CLI on PATH and logged in; the Codex edition of the kit
+is not required. If Codex is unavailable or a run fails twice, the review runs on
+`opus` high through Agent, marked as the fallback. If the session runs at medium
 effort, the brain says so once and suggests `/effort high`.
 
 Codex calls go through `skills/workforce-orchestrate/scripts/codex-run.mjs`,
@@ -185,14 +154,12 @@ input. The wrapper sets these execution boundaries:
 - the packet goes in on stdin from a file, so Codex always sees end of input;
 - `approval_policy="never"`, a read-only sandbox, and `--ignore-user-config`
   (no MCP servers from the user's config that ask for approval);
-- `--role work` runs an escalated worker on Sol with a writable workspace;
-  audits and reviews stay read-only;
 - a watchdog ends the run when it goes silent for 15 minutes (`stalled`), shows
   an approval or input request (`waiting_for_input`), or passes 60 minutes
   (`timeout`); the cooperator reads the result status before using the output;
 - it writes `<name>.result.json` with the status, the Codex thread id, the
-  token usage, and the path of the final message. A later round of a lens, or the
-  delta for the same reviewer, resumes that thread with
+  token usage, and the path of the final message. The delta for the
+  same reviewer resumes that thread with
   `--resume <threadId>` and `--baseline <previous result.json>`.
 
 Usage in `result.json`: `tokens.total` is the run's own `input + output`
@@ -212,9 +179,8 @@ exhausts it to a stronger model:
 
 | Tier | Tool calls | Attempts | Token ceiling | Next tier |
 | --- | --- | --- | --- | --- |
-| `haiku` (`workforce-worker-lite`) | 120 per run, 360 per block | 3 | 400k | Hybrid: Codex GPT-6.2 Sol xhigh; without Codex `sonnet` high |
+| `haiku` (`workforce-worker-lite`) | 120 per run, 360 per block | 3 | 400k | `sonnet` high |
 | `sonnet` | role turn limit | 3 | 500k | `opus` |
-| Codex GPT-6.2 Sol (Hybrid) | runner time limits | 3 | 500k | `opus` |
 | `opus` | role turn limit | 3 | none | the cooperator re-plans or asks you |
 
 Only a run that ends without a result spends an attempt: the worker hit its
@@ -238,12 +204,11 @@ has the details, including the auditor handoff at 400k.
 ### Rules that hold in every profile
 
 - The session is the cooperator: the brain and the integrator. It does direct
-  work itself; any other verifiable block goes to a light worker with a brief,
+  work itself; any other verifiable block goes to a worker with a brief,
   and the cooperator judges, integrates, and accepts.
 - Review is one path for delegated work. With `reviewBlock` on (the default),
-  every block a light worker submits is reviewed before it is accepted: GPT-6.2
-  Sol in Hybrid, opus through Agent in Standard and Enhanced, at high or xhigh
-  as the cooperator chooses for that review. Blocks
+  every block a worker submits is reviewed before it is accepted by GPT-6.2 Sol
+  through Codex, at high, or xhigh for hard work. Blocks
   that are ready together share one review run. A small local change with a clear
   contract and passing checks may be accepted on the cooperator's own reading of
   the diff. A review that the project, the user, or the task requires always
@@ -255,7 +220,7 @@ has the details, including the auditor handoff at 400k.
   project has no `CLAUDE.md`). They go to every agent as PROJECT_RULES.
 - Every Agent call sets `model`. Effort comes from the role frontmatter; an
   `effort` on the call overrides it (Claude Code 2.1.292 and later), and the kit
-  sets it for a `sonnet` worker (medium or high, by the block) and for a
+  sets it for `sonnet` and `opus` workers (medium or high, by the block) and for a
   reviewer that runs through Agent.
 - The project-wide checks (the test suite, the build, lint and types over the
   project, the CI script) run once per iteration, by the cooperator, on the
@@ -266,8 +231,8 @@ has the details, including the auditor handoff at 400k.
 - A worker gets a complete packet with SCOPE, OUT_OF_SCOPE, WRITE_SET, and
   CHECKS, and edits only its write set.
 - Fixes go back to the same worker, and the delta goes to the same reviewer (or
-  to the same lens, when a lens ran), all through SendMessage (in Hybrid, the
-  Codex thread is resumed instead).
+  to the same lens, when a lens ran), all through SendMessage (the Codex
+  reviewer's thread is resumed instead).
 - Checks run once, with their exit code kept: `cmd > log 2>&1; echo "exit=$?"`,
   then the end of the log is read. Commit only on success.
 - While agents work, the cooperator waits for their results: no polling, sleep,
@@ -276,7 +241,7 @@ has the details, including the auditor handoff at 400k.
 - Workers keep in their context what the next decision needs: long output goes
   to a file with its exit code kept, and code is read by the functions they
   change and the conditions those depend on.
-- Every block a light worker submits goes through this loop:
+- Every block a worker submits goes through this loop:
 
 ```text
 Worker submits a block

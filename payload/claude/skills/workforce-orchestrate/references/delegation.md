@@ -45,14 +45,12 @@ Required checks passed → report (stage review is off in this install)
 
 ## Steps
 
-1. **Profile.** Reuse an explicit choice or standing preference; otherwise
-   Hybrid: you on `opus`, workers and probes on `haiku` at xhigh{{#reviewBlock}}, the
-   reviewer on Codex GPT-6.2 Sol at high or xhigh{{/reviewBlock}}. Enhanced (Sonnet workers, Fable
-   stage review) and Standard (Sonnet workers, Agent reviewers) only on the
-   user's choice; in both you choose medium or high for each Sonnet block
-   (dispatch); when Codex is unavailable, Hybrid keeps its `haiku` workers
-   and uses the fallback in dispatch. Say which applies. Ask only when the
-   choice materially changes a long multi-stage task and nothing applies.
+1. **Worker.** Choose the worker and the reviewer's effort by the difficulty of
+   each block (SKILL.md, "Choosing the next move"): `haiku` for an exact
+   mechanical edit, `sonnet` at medium for ordinary work, `sonnet` at high or
+   `opus` for hard work{{#reviewBlock}}, the reviewer on Codex GPT-6.2 Sol at high or
+   xhigh{{/reviewBlock}}. When Codex is unavailable, use the fallback in dispatch. Ask only
+   when the choice materially changes a long multi-stage task.
 2. **Brief.** Fill the packet from dispatch: outcome, acceptance example,
    SCOPE and OUT_OF_SCOPE, exact inputs and what you already found, WRITE_SET,
    CHECKS (the narrow checks this worker runs itself, with cwd and the
@@ -68,7 +66,7 @@ Required checks passed → report (stage review is off in this install)
    search, and a substantial question still open after it becomes the
    worker's first step, before any edit that depends on it. One owner finds
    each constraint. You decide architecture, block boundaries, and how blocks
-   interact; the light worker keeps bounded search, reproduction, the local
+   interact; the worker keeps bounded search, reproduction, the local
    way to implement, and testing its hypotheses. It gets what it needs to
    work alone, not your conclusions to copy.
    Tell it to keep in its context what the next decision needs: long output
@@ -112,7 +110,7 @@ Required checks passed → report (stage review is off in this install)
    The review starts once the checks pass, or beside them when they are slow.
    The reviewer (GPT-6.2 Sol through Codex, MODE=block; effort `high` or
    `xhigh`, chosen as SKILL.md says and passed as `--effort`) gets the
-   packet with `REVIEW: acceptance of a light worker's block`, or `required
+   packet with `REVIEW: acceptance of a worker block`, or `required
    (<rule or request>)`, or `question (<what is in doubt>)`, the CONTRACT,
    SNAPSHOT `tree:<hash>` from `accept.mjs snapshot`, what is already fixed,
    and which checks already ran on which tree; blocks ready together go to one
@@ -155,7 +153,7 @@ Required checks passed → report (stage review is off in this install)
    [tools](tools.md) shows; act on its `result.json`.
 7. **Accept the stage.**
 {{#reviewStage}}
-   A stage review (Sol through Codex in Hybrid, MODE=stage, effort chosen as
+   A stage review (Sol through Codex, MODE=stage, effort chosen as
    for a block) runs only
    for an integration part no block review covered: blocks that interact (a
    format one block produces and another reads), your own integration edits,
@@ -207,7 +205,7 @@ run ends without a submitted block (the third). Its HANDOFF says the parser
 passes 14 of 19 cases, regex-based, and the remaining five are mixed time
 zones. You decide the regex route is the problem, write APPROACH: "replace the
 regex with a token scanner; keep the 14 passing tests green", and hand the
-block to Codex GPT-6.2 Sol with the original packet, APPROACH, and the HANDOFF.
+block to `sonnet` at high with the original packet, APPROACH, and the HANDOFF.
 
 ## Why
 

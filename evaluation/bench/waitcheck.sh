@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Narrow check, before a run, of the wait limits the Codex launch layer sets. In an isolated
-# CODEX_HOME with the kit installed, a Sol cooperator (codex -p workforce-economy) spawns one Luna
+# CODEX_HOME with the kit installed, an Astra cooperator (codex -p workforce-standard) spawns one Sol
 # worker and waits for it:
 #   finish   the worker sleeps 60 s and finishes; wait_agent without timeout_ms must return on the
 #            finish (about 60 s), not on Codex's 30-second default
@@ -40,9 +40,9 @@ TOML
     message) TASK='First send the message "BLOCKER: test" to your parent agent with send_message. Then run the shell command `sleep 60`, then reply DONE.'; WAIT='call wait_agent once without timeout_ms' ;;
     short) TASK='Run the shell command `sleep 120`, then reply DONE and nothing else.'; WAIT='call wait_agent once with timeout_ms 60000' ;;
   esac
-  PROMPT="This is a test of the waiting mechanism, not a task. Do exactly this and nothing else: 1) spawn one agent with spawn_agent: agent_type workforce_worker, model gpt-6-luna, reasoning_effort low, fork_turns none, message: '$TASK' 2) $WAIT. 3) Reply with what wait_agent returned, verbatim."
+  PROMPT="This is a test of the waiting mechanism, not a task. Do exactly this and nothing else: 1) spawn one agent with spawn_agent: agent_type workforce_worker, model gpt-6.2-sol, reasoning_effort low, fork_turns none, message: '$TASK' 2) $WAIT. 3) Reply with what wait_agent returned, verbatim."
   START=$(date +%s)
-  env CODEX_HOME=$CH codex exec --json -p workforce-economy -C $W/work --dangerously-bypass-approvals-and-sandbox -o $W/last.md "$PROMPT" < /dev/null > $W/events.jsonl 2> $W/stderr.txt
+  env CODEX_HOME=$CH codex exec --json -p workforce-standard -C $W/work --dangerously-bypass-approvals-and-sandbox -o $W/last.md "$PROMPT" < /dev/null > $W/events.jsonl 2> $W/stderr.txt
   print -r -- "$name: codex exit=$? wall=$(( $(date +%s) - START ))s"
   node $BENCH/waitcheck.mjs $CH/sessions
 done

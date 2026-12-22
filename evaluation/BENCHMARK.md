@@ -13,7 +13,8 @@ suite has run.
    and is then run for every variant.
 2. **Full grid in one run.** Every task × model × variant × repeat runs in the same
    batch: no kit, the previous version, and the new version, on both runtimes
-   (Opus 5.5 in Claude Code, GPT-6.2 Sol in Codex). No partial runs, no filling of
+   (Opus 5.6 in Claude Code, GPT-6.3 Astra in Codex; Opus 5.5 and GPT-6.2 Sol before
+   2026-12-22). No partial runs, no filling of
    gaps afterwards. When the user decides so, a run measures only the new version
    on the full grid and takes the no-kit and previous-version cells from earlier
    runs of the same suite (`PREV_RUNS`); the comparison then names those runs, and
@@ -88,13 +89,19 @@ with its partial ablation; it does not mark the candidate as the previous versio
 
 ```sh
 evaluation/bench/bench.sh <suite-dir> <label> nokit <prev>=<commit> <new>=<commit>
-# REPEATS=3 PARALLEL=4 MODELS="opus sol" ...
+# REPEATS=3 PARALLEL=4 MODELS="opus astra" ...   (sol: GPT-6.2 Sol as the Codex cooperator)
 # DRY=1 sets up and removes every cell without starting agents.
 # PREV_RUNS="<run dir>:nokit <run dir>:v5" bench.sh <suite-dir> <label> <new>=<commit> [<part>=<commit>@big]
 #   runs only the new version (and a variant on the named tasks) and compares them with
 #   those variants' cells of the earlier runs; PREV_RUN with PREV_VARIANTS names one run.
-# CODEX_LAUNCH=workforce-economy: the Codex launch layer of kit cells (workforce-standard by default).
+# CODEX_LAUNCH=workforce-hybrid: the Codex launch layer of kit cells (workforce-standard by default).
 ```
+
+`suite.env` may set `BENCH_CLAUDE_LAUNCHER`, a command of yours that signs in and then runs
+`claude`, with `BENCH_CLAUDE_CONFIG_DIR` for the config dir it selects. It is sourced per cell
+with `VARIANT` set, so a suite can give one kit commit several arms: another `CODEX_LAUNCH`,
+extra `CODEX_ARGS`, or `TASK_SUFFIX`, a requirement added to the task in the user's words.
+Claude workers of a Codex cell are counted from their own transcripts.
 
 The run directory `evaluation/runs/<date>-<label>/` gets:
 

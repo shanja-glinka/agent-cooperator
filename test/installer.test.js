@@ -346,32 +346,18 @@ test('update installs the real contextual policy into existing consumers and pre
   }
   const policy = JSON.parse(await fs.readFile(path.join(fixture.codexHome, 'codex-workforce/profiles.json'), 'utf8'));
   assert.equal(policy.selection, 'contextual');
-  assert.equal(policy.selectionRules.default, 'economy');
-  assert.deepEqual([policy.profiles.standard.worker.model, policy.profiles.standard.worker.effort], ['gpt-6-luna', 'xhigh']);
-  assert.deepEqual(policy.profiles.standard.workerLadder, ['gpt-6-luna', 'gpt-6.2-sol']);
-  assert.deepEqual(policy.profiles.complex.worker.effortByBlock, {
-    low: 'An exact, fully specified edit with no unresolved design or tracing.',
-    medium: 'Bounded design or tracing inside one clear write set.',
-    high: 'Interacting constraints or complex concurrency.',
-  });
-  assert.deepEqual(policy.profiles.complex.workerLadder, ['gpt-6.2-sol']);
-  assert.match(policy.selectionRules.automatic, /Complex[^.]*genuinely difficult independently delegated/);
-  assert.match(policy.selectionRules.authoringRouting, /small independently provable single edit/);
-  assert.match(policy.selectionRules.authoringRouting, /fresh independent Sol xhigh review of the full immutable diff/);
-  assert.match(policy.selectionRules.authoringRouting, /genuinely independent deliverables.*Luna xhigh/);
-  assert.match(policy.review.authoredBlocks, /reviewBlock and reviewStage do not disable it/);
-  assert.deepEqual([policy.profiles.economy.worker.model, policy.profiles.economy.worker.effort], ['gpt-6-luna', 'xhigh']);
+  assert.equal(policy.selectionRules.default, 'standard');
+  assert.deepEqual(policy.profiles.standard.workerLadder, ['gpt-6.2-sol', 'gpt-6.3-astra']);
   // Policy 1.15.0: the cooperator chooses the reviewer's effort, high or xhigh, for each review.
-  const reviewer = policy.profiles.economy.blockReviewer;
+  const reviewer = policy.profiles.standard.blockReviewer;
   assert.deepEqual([reviewer.model, reviewer.effort, reviewer.effortUp], ['gpt-6.2-sol', 'high', 'xhigh']);
-  // Codex policy 1.18.0: GPT-6.3 Astra is every profile's cooperator; Hybrid adds Claude workers.
-  assert.deepEqual(Object.keys(policy.profiles), ['standard', 'economy', 'complex', 'hybrid']);
+  // Codex policy 1.19.0: two profiles, both with GPT-6.3 Astra as the cooperator.
+  assert.deepEqual(Object.keys(policy.profiles), ['standard', 'hybrid']);
   for (const profile of Object.values(policy.profiles)) {
     assert.deepEqual([profile.orchestrator.model, profile.orchestrator.effort, profile.orchestrator.effortUp], ['gpt-6.3-astra', 'medium', 'high']);
-    for (const [role, value] of Object.entries(profile)) if (!['orchestrator', 'design'].includes(role)) assert.doesNotMatch(JSON.stringify(value), /astra/, role);
+    for (const [role, value] of Object.entries(profile)) if (!['orchestrator', 'design', 'worker', 'workerLadder'].includes(role)) assert.doesNotMatch(JSON.stringify(value), /astra/, role);
   }
-  assert.deepEqual([policy.profiles.economy.stageReviewer.model, policy.profiles.economy.stageReviewer.effort, policy.profiles.economy.stageReviewer.effortUp], ['gpt-6.2-sol', 'high', 'xhigh']);
-  assert.deepEqual(policy.profiles.economy.workerLadder, ['gpt-6-luna', 'gpt-6.2-sol']);
+  assert.deepEqual([policy.profiles.standard.stageReviewer.model, policy.profiles.standard.stageReviewer.effort, policy.profiles.standard.stageReviewer.effortUp], ['gpt-6.2-sol', 'high', 'xhigh']);
   assert.equal(fssync.existsSync(path.join(fixture.codexHome, 'workforce-enhanced.config.toml')), false);
   const installed = [];
   const walk = async (dir) => { for (const e of await fs.readdir(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) await walk(p); else installed.push([p, await fs.readFile(p, 'utf8')]); } };
@@ -379,36 +365,13 @@ test('update installs the real contextual policy into existing consumers and pre
   // No older Astra can be assigned by any installed file.
   assert.deepEqual(installed.filter(([, text]) => /gpt-6(\.[12])?-astra/.test(text)).map(([p]) => p), []);
   assert.equal(fssync.existsSync(path.join(fixture.codexHome, 'skills/workforce-orchestrate/scripts/claude-run.mjs')), true);
-  for (const layer of ['workforce-economy.config.toml', 'workforce-standard.config.toml', 'workforce-complex.config.toml', 'workforce-hybrid.config.toml']) {
+  for (const layer of ['workforce-standard.config.toml', 'workforce-hybrid.config.toml']) {
     const text = await fs.readFile(path.join(fixture.codexHome, layer), 'utf8');
     const [min, def, max] = ['min', 'default', 'max'].map((k) => Number(text.match(new RegExp(`^${k}_wait_timeout_ms = (\\d+)`, 'm'))?.[1]));
     assert.ok(min <= def && def <= max && min >= 1200000, `${layer}: ${min} ${def} ${max}`);
   }
   const routing = (await runCommand('status', options)).routing;
-  assert.ok(routing.includes('economy (default): worker gpt-6-luna xhigh; block review gpt-6.2-sol high/xhigh; stage review gpt-6.2-sol high/xhigh; progress critic gpt-6.2-sol xhigh; ladder gpt-6-luna → gpt-6.2-sol'), routing.join('\n'));
+  assert.ok(routing.includes('standard (default): ordinary gpt-6.2-sol high, hard gpt-6.3-astra low/medium; block review gpt-6.2-sol high/xhigh; stage review gpt-6.2-sol high/xhigh; progress critic gpt-6.2-sol xhigh; ladder gpt-6.2-sol → gpt-6.3-astra'), routing.join('\n'));
   assert.equal((await runCommand('status', options)).exitCode, 0);
   assert.deepEqual((await runCommand('update', options)).actions, []);
-});
-
-test('the connected-owner review remains installed when delegated review switches are off', async (t) => {
-  const fixture = await makeFixture();
-  t.after(() => fs.rm(fixture.temp, { recursive: true, force: true }));
-  const packageRoot = path.resolve(import.meta.dirname, '..');
-
-  const installed = await runCommand('install', {
-    ...fixture.options,
-    packageRoot,
-    set: { reviewBlock: false, reviewStage: false },
-  });
-  assert.equal(installed.exitCode, 0, installed.issues.join('\n'));
-
-  const policy = JSON.parse(await fs.readFile(path.join(fixture.codexHome, 'codex-workforce/profiles.json'), 'utf8'));
-  assert.deepEqual(policy.policy, { reviewBlock: false, reviewStage: false });
-  assert.match(policy.review.authoredBlocks, /independent GPT-6\.2 Sol xhigh review/);
-  assert.match(policy.review.authoredBlocks, /reviewBlock and reviewStage do not disable it/);
-
-  const skill = await fs.readFile(path.join(fixture.codexHome, 'skills/workforce-orchestrate/SKILL.md'), 'utf8');
-  assert.match(skill, /connected deliverable whose semantic preservation can only be accepted on\s+combined behavior/);
-  assert.match(skill, /independent of `reviewBlock`/);
-  assert.match(skill, /explicit user\s+prohibition on review overrides it/);
 });

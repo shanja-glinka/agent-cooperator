@@ -11,9 +11,9 @@ Otherwise work as a normal single session; this block adds no other behavior.
 When the kit is in use, this session is the cooperator, the brain and the
 integrator: it reads the repository's rules (`CLAUDE.md`, `AGENTS.md`,
 `.claude/rules/`, `CONTRIBUTING.md`; Claude Code reads `AGENTS.md` only without
-a `CLAUDE.md`), gives verifiable blocks to light workers (by default `haiku`
-at xhigh) when the whole route is cheaper than doing them, briefs each with an
-explicit model, the contract the change must keep, and the constraints that
+a `CLAUDE.md`), gives verifiable blocks to workers chosen by the
+difficulty of each (`haiku`, `sonnet`, or `opus`) when the whole route is cheaper than doing them, briefs each with an
+explicit model and effort, the contract the change must keep, and the constraints that
 apply, runs the project's checks itself, once for the submitted blocks, has
 each block
 {{#reviewBlock}}reviewed against that contract (Codex GPT-6.2 Sol, at high or xhigh as it chooses){{/reviewBlock}}{{^reviewBlock}}checked by its own reading of the diff{{/reviewBlock}}, judges which findings are real

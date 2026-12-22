@@ -65,7 +65,9 @@ for (const name of fs.existsSync(kits) ? fs.readdirSync(kits).sort() : []) {
         for (const [p, t] of all) for (const m of new Set(t.match(/gpt-6(\.\d+)?-astra/g) ?? [])) if (!(brain && m === 'gpt-6.3-astra')) fail(`${name} ${edition}: ${path.relative(home, p)} can assign ${m}`);
         if (brain) for (const [profile, roles] of Object.entries(profiles.profiles)) {
           if (roles.orchestrator?.model !== 'gpt-6.3-astra') fail(`${name} ${edition}: the cooperator of ${profile} is ${roles.orchestrator?.model}`);
-          for (const [role, value] of Object.entries(roles)) if (!['orchestrator', 'design'].includes(role) && /astra/.test(JSON.stringify(value))) fail(`${name} ${edition}: ${profile}.${role} can run on Astra`);
+          // From 1.19.0 it is also the Standard worker of hard blocks, still never a prober, auditor, critic, or reviewer.
+          const allowed = atLeast(profiles.policyVersion, '1.19.0') ? ['orchestrator', 'design', 'worker', 'workerLadder'] : ['orchestrator', 'design'];
+          for (const [role, value] of Object.entries(roles)) if (!allowed.includes(role) && /astra/.test(JSON.stringify(value))) fail(`${name} ${edition}: ${profile}.${role} can run on Astra`);
         }
         const def = profiles.profiles?.[profiles.selectionRules?.default];
         const chosen = atLeast(profiles.policyVersion, edition === 'codex' ? '1.15.0' : '1.12.0');

@@ -57,12 +57,12 @@ test('codex-run feeds the skill and packet on stdin and runs read-only without a
   assert.equal(result.status, 0, result.stderr);
   assert.equal(summary.status, 'ok');
   assert.equal(summary.threadId, 'thread-123');
-  assert.equal(summary.model, 'gpt-6-luna');
-  assert.equal(summary.effort, 'xhigh');
+  assert.equal(summary.model, 'gpt-6.2-sol');
+  assert.equal(summary.effort, 'high');
   assert.match(recorded.stdin, /# Audit one lens/);
   assert.match(recorded.stdin, /token-42/);
-  assert.deepEqual(recorded.args.slice(0, 3), ['exec', '-m', 'gpt-6-luna']);
-  for (const arg of ['model_reasoning_effort="xhigh"', 'approval_policy="never"', '--ignore-user-config', 'read-only', '--json']) {
+  assert.deepEqual(recorded.args.slice(0, 3), ['exec', '-m', 'gpt-6.2-sol']);
+  for (const arg of ['model_reasoning_effort="high"', 'approval_policy="never"', '--ignore-user-config', 'read-only', '--json']) {
     assert.ok(recorded.args.includes(arg), arg);
   }
   assert.equal(recorded.args.at(-1), '-');
@@ -74,16 +74,6 @@ test('codex-run feeds the skill and packet on stdin and runs read-only without a
   });
 });
 
-test('codex-run work role runs an escalated worker on Sol with a writable workspace', async (t) => {
-  const { result, summary, recorded } = await runFake(t, 'ok', [], 'work');
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(summary.role, 'work');
-  assert.equal(summary.model, 'gpt-6.2-sol');
-  assert.match(recorded.stdin, /# Complete the owned block/);
-  assert.ok(recorded.args.includes('workspace-write'));
-  assert.ok(!recorded.args.includes('read-only'));
-});
-
 test('codex-run reviews at high unless the cooperator asks for xhigh', async (t) => {
   const byDefault = await runFake(t, 'ok', [], 'review');
   assert.equal(byDefault.summary.model, 'gpt-6.2-sol');
@@ -93,8 +83,6 @@ test('codex-run reviews at high unless the cooperator asks for xhigh', async (t)
   const chosen = await runFake(t, 'ok', ['--effort', 'xhigh'], 'review');
   assert.equal(chosen.summary.effort, 'xhigh');
   assert.ok(chosen.recorded.args.includes('model_reasoning_effort="xhigh"'));
-  const worker = await runFake(t, 'ok', [], 'work');
-  assert.equal(worker.summary.effort, 'xhigh');
 });
 
 test('codex-run resumes a thread with the packet only and the sandbox as config', async (t) => {

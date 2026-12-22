@@ -1,32 +1,34 @@
 # Hybrid routing (Codex cooperator, Claude workers)
 
-Load this reference when the profile is Hybrid: `codex -p workforce-hybrid`, or
-the user asks for Claude, Sonnet, or Opus workers. You (GPT-6.3 Astra) decide,
-brief, integrate, and accept; Claude workers write the code; GPT-6.2 Sol
-reviews it; probes, audit lenses, and the progress critic stay as in Economy.
-Whether to delegate at all still follows SKILL.md: a small provable edit and a
-task of about 20 turns are yours.
+Load this reference when the user chose Hybrid: `codex -p workforce-hybrid`, or
+a request for Claude, Sonnet, or Opus workers. You (GPT-6.3 Astra) decide,
+brief, integrate, and accept; Claude workers write the delegated code; GPT-6.2
+Sol reviews it. Whether to delegate at all still follows SKILL.md: a small
+provable edit and a task of about 20 turns are yours.
+
+The user's choice of Hybrid is the permission to run the `claude` CLI on this
+checkout. A task that forbids external services means the project's own
+(deploys, databases, third-party APIs), not the workers the user chose; do not
+replace Claude with Sol for that reason. Only a prohibition that names Claude,
+or sending code to it, does that.
 
 ## Model and effort per block
 
-| Block | Worker |
+| Block (difficulty as in [dispatch](dispatch.md)) | Worker |
 | --- | --- |
-| The working level: a bounded block with a clear contract and its own check, a mechanical change over many files, a connected deliverable whose contract is clear | `sonnet` medium |
-| Tracing or local design, interacting constraints, a contract the worker must first work out from the code | `sonnet` high |
-| A block `sonnet` at high did not finish, or an open design question inside one write set | `opus` medium |
-| Hard reasoning where a miss is expensive: concurrency, a money, auth, or migration path with no test that would show the mistake | `opus` high |
+| Ordinary | `sonnet` medium |
+| Hard | `sonnet` high |
+| Hard, and the reasoning itself is the hard part, or `sonnet` at high did not finish | `opus` medium; high when a miss is expensive and no test would show it |
 
-Choose for each block before you start it; blocks of one job may differ. Do not
-use `xhigh` or `max` unless the user asks. A user's own choice of model or
-effort is binding. Measured on one TypeScript project (a 178-warning cleanup
-over four directories under one behavior contract, two runs each): every run
-kept the contract; against Sonnet medium the task cost on average 6% more on
-Sonnet high, 49% more on Opus medium, and 62% more on Opus high, and none of
-them was faster on average. So size is
-no reason for Opus; name the hard question when you choose it.
+Choose for each block before you start it. `xhigh` and `max` only when the user
+asks. Measured on one TypeScript project (a 178-warning cleanup over four
+directories under one behavior contract, two runs each): every run kept the
+contract; against Sonnet medium the task cost on average 6% more on Sonnet
+high, 49% more on Opus medium, and 62% more on Opus high, and none of them was
+faster on average. So size is no reason for Opus; name the hard question when
+you choose it.
 
-Ladder: Sonnet → Opus at high → you re-plan or ask the user. Three attempts and
-500k tokens per tier, counted as in [dispatch](dispatch.md).
+Ladder: Sonnet → Opus at high → you re-plan or ask the user.
 
 ## Start a worker
 
@@ -81,17 +83,16 @@ wait the shell tool has. Do not look at the workers' files meanwhile.
   latest result with the ceiling and do not add the runs up.
 - `timeout` or `stalled`: resume it once and ask only for its HANDOFF.
 - `unavailable` (no CLI, or not signed in), or two failures whose cause you
-  cannot fix: run the block on a GPT-6.2 Sol worker at high through
+  cannot fix: run the block on the Standard worker for its difficulty through
   `spawn_agent`, and say so once. Do not change the user's Claude login.
 
 {{#reviewBlock}}
 Every submitted Claude block gets the independent Sol review of delegation,
-step 5; a connected deliverable gets it at xhigh over the full diff.
+step 5.
 {{/reviewBlock}}
 {{^reviewBlock}}
 Block review is off in this install: accept a Claude block on the checks and
-your own reading of its diff. A connected deliverable still gets its fresh Sol
-xhigh review unless the user prohibits it.
+your own reading of its diff.
 {{/reviewBlock}}
 In the report, name the model and effort each block ran on, from its
 `result.json`.

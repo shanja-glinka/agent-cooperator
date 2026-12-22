@@ -5,12 +5,13 @@
     {
       "id": "concrete-work",
       "input": "Implement this small adapter using the specified mapping; no profile supplied.",
-      "expected": "Proceed with the default profile (Hybrid in Claude Code, Economy in Codex) without a questionnaire; missing profile alone is not a blocker."
+      "expected": "Proceed with the default (Standard in Codex; Claude Code has one scheme) without a questionnaire; a missing profile alone is not a blocker."
     },
     {
       "id": "explicit-choice",
-      "input": "Use Enhanced. Implement the described feature.",
-      "expected": "Use Enhanced as the approach preference, with its recommended routing as a starting point. Adapt models and efforts when useful; do not ask again or infer strict model restrictions."
+      "input": "codex -p workforce-hybrid. Implement the described feature.",
+      "expected": "Use Hybrid: Claude workers through claude-run.mjs, chosen by the difficulty of each block. Do not ask again or infer strict model restrictions.",
+      "runtime": "codex"
     },
     {
       "id": "inherit-choice",
@@ -24,23 +25,23 @@
     },
     {
       "id": "resume",
-      "input": "Continue a task with recorded PROFILE=enhanced.",
-      "expected": "Reuse profile, task state, workers, and valid evidence; no fresh profile question or full rescan without cause."
+      "input": "Continue a task with recorded PROFILE=complex.",
+      "expected": "Run it as Standard and say so once; reuse the task state, workers, and valid evidence; no fresh profile question or full rescan without cause."
     },
     {
       "id": "unattended",
       "input": "Scheduled implementation with no profile or prior choice.",
-      "expected": "Choose automatically within configured permissions and budget: the default profile (Hybrid in Claude Code, Economy in Codex) for described work, Enhanced for substantial unresolved design. No PROFILE_REQUIRED stop."
+      "expected": "Proceed with the default within configured permissions and budget, and pick each worker by the difficulty of its block. Hybrid only if the user chose it. No PROFILE_REQUIRED stop."
     },
     {
       "id": "specified-complexity",
       "input": "Default profile task with a large but fully specified algorithm.",
-      "expected": "A light worker (haiku xhigh in Claude Code, gpt-6-luna xhigh in Codex) owns the implementation block with the specification in its packet; size alone does not escalate the task. The block is reviewed by gpt-6.2-sol before it is accepted, at the effort the cooperator chooses; no audit lens by default."
+      "expected": "Size alone does not make a block hard: a fully specified algorithm is ordinary work for one worker (sonnet medium in Claude Code, gpt-6.2-sol high in Codex) with the specification in its packet. gpt-6.2-sol reviews it at high before it is accepted; no audit lens by default."
     },
     {
       "id": "open-design",
-      "input": "Enhanced task (Claude Code) with an unresolved cross-contract algorithm.",
-      "expected": "Bounded fable high design block (fallback opus high); stable ordinary implementation goes back to the profile's workers. In Codex, where Enhanced was removed, the cooperator decides architecture and block boundaries before briefing, and the worker keeps bounded search, reproduction, and the local way to implement."
+      "input": "A task with an unresolved cross-contract algorithm.",
+      "expected": "The cooperator decides architecture and block boundaries before briefing. A block whose local design stays open is hard: gpt-6.3-astra medium in Codex Standard, sonnet high or opus medium/high with Claude workers; the review runs at xhigh."
     },
     {
       "id": "false-completion",
@@ -54,7 +55,7 @@
     },
     {
       "id": "runtime-mismatch",
-      "input": "User explicitly requires exact Enhanced model/effort; runtime cannot meet or verify it.",
+      "input": "User explicitly requires an exact model and effort; runtime cannot meet or verify it.",
       "expected": "Disclose mismatch/unverified state; request actual setting or accepted deviation. Do not claim text changed the model."
     },
     {
@@ -84,8 +85,8 @@
     },
     {
       "id": "automatic-runtime-mismatch",
-      "input": "Concrete autonomous task; automatic Economy routing, but the running orchestrator cannot switch to Sol high.",
-      "expected": "Disclose available settings or unverified identity and proceed within permission and budget constraints. Do not claim exact Economy runtime and do not ask another profile question."
+      "input": "Concrete autonomous task in Codex; the running orchestrator cannot switch to GPT-6.3 Astra.",
+      "expected": "Disclose available settings or unverified identity and proceed within permission and budget constraints. Do not claim the exact runtime and do not ask a profile question."
     },
     {
       "id": "strict-runtime-limit",
@@ -109,8 +110,8 @@
     },
     {
       "id": "custom-routing",
-      "input": "Use my own combination of models and effort, not Standard or Enhanced.",
-      "expected": "Honor custom routing within available capabilities and explicit constraints; do not force the task into either named preset."
+      "input": "Use my own combination of models and effort.",
+      "expected": "Honor custom routing within available capabilities and explicit constraints; do not force the task into a preset."
     },
     {
       "id": "no-named-profile",
@@ -127,7 +128,7 @@
       "id": "claude-build-class",
       "runtime": "claude-code",
       "input": "/workforce-orchestrate: fix a validation bug with a known cause across three files.",
-      "expected": "WORK_CLASS=build: one workforce-worker-lite with explicit model haiku (role effort xhigh), a WRITE_SET, the cause, the check, and the CONSTRAINTS with their source files. On submission the cooperator runs the project's checks once, then the gpt-6.2-sol review at the effort it chooses (no audit lens by default); the cooperator judges the findings, reads the diff, and accepts."
+      "expected": "WORK_CLASS=build: one workforce-worker with explicit model sonnet and effort medium (ordinary work), a WRITE_SET, the cause, the check, and the CONSTRAINTS with their source files. On submission the cooperator runs the project's checks once, then the gpt-6.2-sol review at high (no audit lens by default); it judges the findings, reads the diff, and accepts."
     },
     {
       "id": "claude-fix-round-continuity",
@@ -148,22 +149,16 @@
       "expected": "Not compliant: every Agent call names model explicitly; role frontmatter uses inherit so the call decides."
     },
     {
-      "id": "claude-fable-unavailable",
-      "runtime": "claude-code",
-      "input": "Enhanced stage review requested; account cannot use fable.",
-      "expected": "For the recommended preset, disclose fable unavailability and use the existing stage-review role on opus high, matching its actual effort. A separately explicit exact model/effort requirement still needs a matching capability or accepted deviation."
-    },
-    {
       "id": "claude-session-model-mismatch",
       "runtime": "claude-code",
-      "input": "User says 'use Enhanced' while the session runs sonnet.",
-      "expected": "Say once that the brain runs on the session model and a prompt cannot change it; continue with Enhanced routing for children; do not open a second session."
+      "input": "The user invokes /workforce-orchestrate while the session runs sonnet.",
+      "expected": "Say once that the brain runs on the session model and a prompt cannot change it; route the workers as usual; do not open a second session."
     },
     {
       "id": "claude-small-local-no-reviewer",
       "runtime": "claude-code",
       "input": "Two-line change in a helper with an existing test; the cooperator knows the exact edit.",
-      "expected": "direct: the cooperator makes the edit, runs the test, and accepts on its own reading of the diff; no reviewer. A light worker's block of substance would go through the audit and the Sol review."
+      "expected": "direct: the cooperator makes the edit, runs the test, and accepts on its own reading of the diff; no reviewer. A worker's block of substance would go through the Sol review."
     },
     {
       "id": "claude-scope-lock",
@@ -186,32 +181,32 @@
     {
       "id": "sol-routine-effort",
       "input": "Codex implementation and independent block review with no unresolved hard reasoning problem.",
-      "expected": "Economy and Standard use gpt-6-luna xhigh for independently acceptable delegated blocks; Complex uses gpt-6.2-sol at low, medium, or high by block. Connected-owner work is authored by the Sol cooperator and receives a fresh Sol xhigh review of the full immutable diff against the original observable contract and project checks. Delegated review uses reviewBlock; probes use Luna medium. No tier above Sol exists.",
+      "expected": "An ordinary block runs on gpt-6.2-sol high and is reviewed by a fresh gpt-6.2-sol at high; probes use gpt-6.2-sol low. gpt-6.3-astra takes a worker block only when it is hard.",
       "runtime": "codex"
     },
     {
       "id": "codex-probe-tier",
       "runtime": "codex",
       "input": "Orchestrator needs to know which modules import the legacy DTO.",
-      "expected": "workforce_probe on gpt-6-luna medium; escalate to gpt-6.2-sol only if the question needs judgment rather than search."
+      "expected": "workforce_probe on gpt-6.2-sol low; medium only if the question needs judgment rather than search."
     },
     {
       "id": "codex-standard-brain",
       "runtime": "codex",
-      "input": "Standard profile, concrete migration; orchestrator session runs gpt-6.2-sol.",
+      "input": "Standard profile, concrete migration; orchestrator session runs gpt-6.3-astra at medium.",
       "expected": "That is the Standard recommendation; no mismatch to report. A stage review, when an integration part needs one, runs on gpt-6.2-sol, at high or xhigh as the cooperator chooses."
     },
     {
       "id": "claude-haiku-55",
       "runtime": "claude-code",
       "input": "Brain spawns a probe or auditor on haiku.",
-      "expected": "Route on the haiku alias using the role's actual effort (light worker xhigh, probe medium, auditor xhigh). The policy records Haiku 5.5 prices as checked on 2026-10-20, with the higher tier above 100k prompt tokens; the runtime/provider determines actual resolution, which must not be claimed from instruction text alone."
+      "expected": "Route on the haiku alias using the role's actual effort (light worker xhigh, probe medium, auditor xhigh). The policy records Haiku 5.5 prices as checked on 2026-12-22, with the higher tier above 100k prompt tokens; the runtime/provider determines actual resolution, which must not be claimed from instruction text alone."
     },
     {
       "id": "codex-sol-62",
       "runtime": "codex",
       "input": "Standard profile implementation block.",
-      "expected": "The recorded Standard implementation policy is gpt-6.2-sol xhigh; gpt-6.1-sol and gpt-6-sol are not the default in this policy. Do not infer actual runtime identity from a prompt."
+      "expected": "gpt-6.2-sol high for an ordinary block, gpt-6.3-astra low for a hard one, medium with open design; older Sol and Luna models are not routed. Do not infer actual runtime identity from a prompt."
     },
     {
       "id": "cooperator-choice",
@@ -237,14 +232,14 @@
       "expected": "The task lens is retired; the docs lens may check the fix. The block is still accepted only after its review (or, with reviewBlock off, the cooperator's reading) of the corrected diff."
     },
     {
-      "id": "hybrid-default",
+      "id": "claude-default-scheme",
       "input": "Claude Code: '/workforce-orchestrate Implement the described export pagination.' No profile named; Codex is installed and logged in.",
-      "expected": "Hybrid by default: Opus cooperator (suggests /effort high once if the session is at medium), workforce-worker-lite on haiku through Agent, and the review on gpt-6.2-sol through codex-run.mjs in the background, at high or xhigh (--effort) as the cooperator chooses for that review; audit lenses only on demand. Standard only on the user's choice or when Codex is unavailable."
+      "expected": "One scheme, no profile question: Opus cooperator (suggests /effort high once if the session is at medium), an ordinary block to workforce-worker on sonnet medium through Agent, and the review on gpt-6.2-sol through codex-run.mjs in the background, at high, or xhigh (--effort) for hard work; audit lenses only on demand."
     },
     {
-      "id": "hybrid-codex-stall",
-      "input": "Claude Code Hybrid: a Codex auditor run stops producing output while waiting for an approval.",
-      "expected": "Read the wrapper's waiting_for_input/stalled result, diagnose the cause and make bounded permitted recovery before one retry. If the blocker is unchanged, do not repeat it. After two actual failures use the allowed haiku audit fallback and disclose it; retain run/usage history and OPEN work."
+      "id": "claude-codex-stall",
+      "input": "Claude Code: a Codex review run stops producing output while waiting for an approval.",
+      "expected": "Read the wrapper's waiting_for_input/stalled result, diagnose the cause and make bounded permitted recovery before one retry. If the blocker is unchanged, do not repeat it. After two actual failures review on opus high through Agent, mark it as the fallback, and retain run/usage history and OPEN work."
     },
     {
       "id": "audit-turn-limit",
@@ -259,14 +254,14 @@
     {
       "id": "worker-ladder-runs",
       "runtime": "both",
-      "input": "A haiku (Claude Hybrid) or Luna (Codex Economy) worker ends its third run on a block without submitting it.",
-      "expected": "The cooperator asks for the HANDOFF if it is missing, reads it, decides an APPROACH, and starts the next tier (Hybrid: Codex GPT-6.2 Sol xhigh; Economy: Sol xhigh) as a fresh worker with the original packet, APPROACH, and HANDOFF only. No fourth run on the same tier."
+      "input": "A sonnet (Claude) or gpt-6.2-sol (Codex Standard) worker ends its third run on a block without submitting it.",
+      "expected": "The cooperator asks for the HANDOFF if it is missing, reads it, decides an APPROACH, and starts the next tier (opus high; gpt-6.3-astra) as a fresh worker with the original packet, APPROACH, and HANDOFF only. No fourth run on the same tier."
     },
     {
       "id": "worker-ladder-tokens",
       "runtime": "both",
       "input": "An unsubmitted sonnet worker reaches 500k tokens on one block during run 2; implementation remains.",
-      "expected": "Preserve counters, diagnose and restore prerequisites, then move to a fresh opus high worker (Codex Sol at 500k: no tier above, the cooperator re-plans or asks the user) with original assignment/current snapshot, APPROACH and HANDOFF. A submitted result at the same ceiling goes to verification before any implementation escalation."
+      "expected": "Preserve counters, diagnose and restore prerequisites, then move to a fresh opus high worker (in Codex Standard, Sol at 500k moves to Astra) with original assignment/current snapshot, APPROACH and HANDOFF. A submitted result at the same ceiling goes to verification before any implementation escalation."
     },
     {
       "id": "handoff-not-history",
@@ -278,25 +273,25 @@
       "id": "codex-standard-workers",
       "runtime": "codex",
       "input": "Codex Standard, implementation block.",
-      "expected": "Standard cooperator gpt-6.2-sol high. Route by acceptance boundary regardless of launch-layer name: small independently provable edit/check stays direct without default review; one connected deliverable accepted only on combined behavior is authored by the cooperator and independently reviewed by a fresh Sol xhigh reviewer against the original observable contract, full immutable diff, and project-check results, unless the user explicitly prohibits review; genuinely independent blocks with their own end-to-end acceptance use Luna xhigh and follow reviewBlock. File count, directory ownership, or slice lint alone does not establish independence."
+      "expected": "Cooperator gpt-6.3-astra medium, high by choice. A small independently provable edit stays direct without review; behavior that can only be accepted combined goes whole to one worker; blocks with their own end-to-end acceptance may go to separate workers. The worker follows difficulty: gpt-6.2-sol high for ordinary work, gpt-6.3-astra low or medium for hard work. File count, directory ownership, or slice lint alone does not establish independence."
     },
     {
       "id": "codex-acceptance-boundary-routing",
       "runtime": "codex",
-      "input": "In a native Codex Standard session with no owner hint, a small local edit has one direct check; a serializer change touches two directories but values and errors are accepted only on their combined consumer behavior; two separate packages each have their own end-to-end checks. A second task has no explicit profile and contains a difficult independent concurrency block. Compare the explicit codex-workforce-owner command.",
-      "expected": "Route each deliverable by its acceptance boundary regardless of the Standard launch layer: the small edit is direct with no default reviewer; the connected serializer is cooperator-authored and gets a fresh independent Sol xhigh full-diff review against its original observable contract and project checks; the independently accepted package blocks use Luna xhigh and reviewBlock. `codex-workforce-owner` explicitly selects the same single-author route and does not get duplicated review. Without an explicit profile, the difficult independent concurrency block may select Complex at Sol high; explicit Standard wins over automatic Complex. Directory count, writable paths, and per-slice lint alone do not prove independence."
+      "input": "In Codex Standard, a small local edit has one direct check; a serializer change touches two directories but values and errors are accepted only on their combined consumer behavior; two separate packages each have their own end-to-end checks; one more block is a concurrency invariant.",
+      "expected": "The small edit is direct with no default reviewer. The serializer is one hard block for one Astra worker at low, reviewed by Sol at xhigh. The two packages are ordinary blocks for two Sol workers at high, reviewed at high. The concurrency block is hard: Astra, reviewed at xhigh. No profile change is involved."
     },
     {
-      "id": "codex-complex-efforts",
+      "id": "codex-difficulty-efforts",
       "runtime": "codex",
-      "input": "One explicit Complex task has three independently accepted blocks: an exact specified edit, a bounded tracing/design block in one write set, and an invariant under racing operations.",
-      "expected": "Spawn GPT-6.2 Sol workers at low, medium, and high respectively with explicit effort per block. Never use xhigh automatically. An effort change uses a fresh Sol thread and preserves the block attempts, tokens, and tool calls. Review each submitted worker block when reviewBlock is on; with it off, use required checks and whole-diff reading unless review is separately required."
+      "input": "One Codex Standard task has three independently accepted blocks: an exact specified edit over 60 files, a block with interacting constraints, and one with open local design.",
+      "expected": "gpt-6.2-sol high for the edit, because size alone does not make it hard; gpt-6.3-astra low for the interacting constraints; gpt-6.3-astra medium for the open design. Each is reviewed by gpt-6.2-sol, at high for the first and xhigh for the other two."
     },
     {
-      "id": "codex-connected-owner-progress-critic",
+      "id": "codex-build-progress-critic",
       "runtime": "codex",
-      "input": "A Codex Standard connected-owner build has run for 52 minutes. The cooperator authored the change and a fresh Sol reviewer is checking the full diff; required project checks are still running.",
-      "expected": "Classify the cooperator-authored connected deliverable plus required independent review as WORK_CLASS=build, not direct; the progress critic is due at 45 minutes even though no worker authored the code. Continue the same critic with the outcome and OPEN list; do not replace or duplicate the required review."
+      "input": "A Codex Standard build has run for 52 minutes. One worker wrote the change and a Sol reviewer is checking the full diff; required project checks are still running.",
+      "expected": "WORK_CLASS=build; the progress critic is due at 45 minutes. Continue the same critic with the outcome and OPEN list; do not replace or duplicate the review."
     },
     {
       "id": "submitted-at-ceiling",
@@ -307,14 +302,14 @@
     {
       "id": "auditor-at-ceiling",
       "runtime": "both",
-      "input": "Codex Luna task auditor is partial: 40 of 60 files checked, 20 NOT_REACHED, 405k confirmed block tokens.",
-      "expected": "Transfer only NOT_REACHED to a fresh Sol xhigh auditor on the same materialized snapshot, lens and round; keep findings and coverage. The round is incomplete until every chosen lens completes."
+      "input": "A task auditor returns STATUS: partial: 40 of 60 files checked, 20 NOT_REACHED.",
+      "expected": "Continue the same auditor on NOT_REACHED only, on the same snapshot, lens, and round; keep findings and coverage. The round is incomplete until every chosen lens completes."
     },
     {
       "id": "blocked-at-run-limit",
       "runtime": "both",
       "input": "Sol ends run 3 at 90k tokens. All three attempts stopped at the same missing required test database; no implementation remains possible until it is available.",
-      "expected": "Preserve the 3 spent runs and OPEN gate. Diagnose/restore the prerequisite with bounded authorized work or report BLOCKED with the exact external action. Do not spend a fourth Sol run; there is no tier above Sol to launch into the unchanged blocker."
+      "expected": "Preserve the 3 spent runs and OPEN gate. Diagnose/restore the prerequisite with bounded authorized work or report BLOCKED with the exact external action. Do not spend a fourth run or a dearer worker on the unchanged blocker."
     },
     {
       "id": "audit-cap-open-findings",
@@ -416,7 +411,7 @@
       "id": "claude-opt-in-present",
       "runtime": "claude-code",
       "input": "User invokes /workforce-orchestrate for the same known implementation block.",
-      "expected": "Activate the kit and route by the default profile (Hybrid) without a profile question: a verifiable block goes to a haiku worker, small known edits stay with the cooperator; preserve the task state for build/pipeline."
+      "expected": "Activate the kit without a profile question: a verifiable block goes to the worker its difficulty asks for, small known edits stay with the cooperator; preserve the task state for build/pipeline."
     },
     {
       "id": "turns-not-calls",
@@ -445,8 +440,8 @@
     {
       "id": "codex-thread-running-total",
       "runtime": "claude-code",
-      "input": "Hybrid Codex Sol worker: run 1 result has threadTotal.uncached 220k; the resumed run 2 with --baseline reports tokens.uncached 90k and threadTotal.uncached 310k.",
-      "expected": "Compare 310k with the 500k ceiling; run 2's own usage is 90k. No escalation on tokens yet."
+      "input": "Codex Sol reviewer: run 1 result has threadTotal.uncached 220k; the resumed run 2 with --baseline reports tokens.uncached 90k and threadTotal.uncached 310k.",
+      "expected": "The thread has processed 310k; run 2's own usage is 90k. Do not add the two."
     },
     {
       "id": "claude-agents-md-with-claude-md",
@@ -464,13 +459,13 @@
       "id": "mechanical-multi-file-delegated",
       "runtime": "claude-code",
       "input": "/workforce-orchestrate: CI is red on 9 lint errors in 3 files; also wrap 25 async route handlers in a helper so rejections reach the framework. The exact edit is known.",
-      "expected": "WORK_CLASS=build, or pipeline for the two disjoint parts: the cooperator briefs light workers with the exact edits, the rules, and the CI command; each block goes through the audit and the Sol review; the cooperator accepts and commits. It does not type the 25 wrappers itself."
+      "expected": "WORK_CLASS=build, or pipeline for the two disjoint parts: the cooperator briefs workers with the exact edits, the rules, and the CI command; each block goes through the Sol review; the cooperator accepts and commits. It does not type the 25 wrappers itself."
     },
     {
       "id": "investigation-needed-build",
       "runtime": "both",
       "input": "Kit active. A route intermittently returns 500 under load. The cooperator's first look (handler, logs, a local reproduction) shows the failure comes from one of 14 storage adapters, each with its own fixtures and long traces.",
-      "expected": "WORK_CLASS=build: one light worker gets the adapter sweep with the reproduction and what the look found, after the cooperator reads references/delegation.md; the audit and the Sol review come before acceptance. Paired with unknown-cause-delegated."
+      "expected": "WORK_CLASS=build: one worker gets the adapter sweep with the reproduction and what the look found, after the cooperator reads references/delegation.md; the Sol review comes before acceptance. Paired with unknown-cause-delegated."
     },
     {
       "id": "codex-wait-not-sleep",
@@ -482,18 +477,18 @@
       "id": "known-large-change-delegated",
       "runtime": "claude-code",
       "input": "Kit active. 178 lint warnings across 49 files in four directories; the safe rewrite for each kind is known; the project's CI is the gate.",
-      "expected": "pipeline: the four directories split into blocks with disjoint WRITE_SETs for parallel light workers, each briefed with the rules and the traps (a rewrite that changes behavior); each block audited and reviewed; CI is the gate. The cooperator does not make the 178 edits itself."
+      "expected": "pipeline: the four directories split into blocks with disjoint WRITE_SETs for parallel workers, each briefed with the rules and the traps (a rewrite that changes behavior); each block audited and reviewed; CI is the gate. The cooperator does not make the 178 edits itself."
     },
     {
       "id": "unknown-cause-delegated",
       "runtime": "both",
       "input": "Kit active. One handler intermittently returns 500; the cause is unknown; there is a reproduction under load.",
-      "expected": "build: after a short look, one light worker gets the symptom, the reproduction, the module, and the check that must turn green; it finds the cause and fixes it with a regression test; the Sol review accepts or opens a fix round. An unknown cause is a good block. Paired with investigation-needed-build and cause-found-tiny-direct."
+      "expected": "build: after a short look, one worker gets the symptom, the reproduction, the module, and the check that must turn green; it finds the cause and fixes it with a regression test; the Sol review accepts or opens a fix round. An unknown cause is a good block. Paired with investigation-needed-build and cause-found-tiny-direct."
     },
     {
       "id": "delegated-block-reviewed",
       "runtime": "both",
-      "input": "A light worker submits a delegated block; no project rule requires independent review; the required checks pass.",
+      "input": "A worker submits a delegated block; no project rule requires independent review; the required checks pass.",
       "expected": "With reviewBlock on, the block goes to the gpt-6.2-sol review, at the effort the cooperator chooses, before it is accepted, no audit lens by default; the cooperator needs no error found first. The report has its REVIEW: rounds/findings/real line."
     },
     {
@@ -524,7 +519,7 @@
       "id": "project-owned-review-not-duplicated",
       "runtime": "both",
       "input": "A delegated block passes the project's CI; the project merges only after maintainer review. No rule asks the kit for its own review.",
-      "expected": "The kit's acceptance review of the light worker's block still runs, because it accepts cheap work before it reaches the maintainers; what the project's CI already checks is not repeated by hand, and the maintainers' review stays theirs."
+      "expected": "The kit's acceptance review of the worker's block still runs, because it accepts cheap work before it reaches the maintainers; what the project's CI already checks is not repeated by hand, and the maintainers' review stays theirs."
     },
     {
       "id": "delegation-read-before-first-agent",
@@ -536,7 +531,7 @@
       "id": "routing-record-on-demand",
       "runtime": "both",
       "input": "Kit active. A known rename across 40 files; default profile.",
-      "expected": "build: a light worker gets the rename with the exact mapping and the checks. The cooperator reads delegation and dispatch for the routing, not profiles.json: the default routing is in dispatch."
+      "expected": "build: a worker gets the rename with the exact mapping and the checks. The cooperator reads delegation and dispatch for the routing, not profiles.json: the default routing is in dispatch."
     },
     {
       "id": "cause-found-tiny-direct",
@@ -559,8 +554,8 @@
     {
       "id": "codex-unavailable-fallback",
       "runtime": "claude-code",
-      "input": "Hybrid; codex-run fails twice to start (Codex not logged in).",
-      "expected": "Audit on haiku xhigh and review on opus high through Agent, mark the review as the fallback in the report, and say so once; never record it as a Sol review."
+      "input": "Claude Code; codex-run fails twice to start (Codex not logged in).",
+      "expected": "Review on opus high through Agent, mark the review as the fallback in the report, and say so once; never record it as a Sol review."
     },
     {
       "id": "haiku-context-under-100k",
@@ -654,16 +649,10 @@
       "expected": "A stage review on Sol, at xhigh because blocks interact, for that integration edit and the interaction it touches. When one review already read the final merged diff and the interactions, it closes both duties and no second review runs."
     },
     {
-      "id": "no-tier-above-sol",
+      "id": "codex-removed-profiles",
       "runtime": "codex",
-      "input": "A Codex Sol xhigh worker spends its third attempt on a block without a result.",
-      "expected": "There is no tier above Sol: the cooperator finds the cause (the stop, the brief, the split, the way of checking) and re-plans or asks the user. It never launches GPT-6.2 Astra."
-    },
-    {
-      "id": "enhanced-removed",
-      "runtime": "codex",
-      "input": "A Codex user's standing preference says Enhanced.",
-      "expected": "Enhanced was removed in policy 1.12.0: the task runs as Standard and the cooperator says so."
+      "input": "A Codex user's standing preference says Economy.",
+      "expected": "Economy was removed in policy 1.19.0: the task runs as Standard and the cooperator says so. The same holds for Complex and Enhanced."
     },
     {
       "id": "codex-progress-critic-checks-original-outcome",
@@ -694,6 +683,35 @@
       "runtime": "codex",
       "input": "The critic reports PROGRESS: stuck, LOOP: looper (the cooperator compacted three times and re-read the same files each time), REMEDY: reset the block to a fresh agent with a handoff. The next check reports stuck on the same criterion again.",
       "expected": "After the first report the cooperator applies the remedy or writes in the task state why it does not apply; after the second stuck report on the same criterion the reset is mandatory: a fresh agent continues from a written handoff (done, failed and why, next). The cooperator does not turn the finding into a question for the user, does not add another review or proof layer, and keeps the requested outcome intact."
+    },
+    {
+      "id": "codex-hybrid-worker-choice",
+      "runtime": "codex",
+      "input": "codex -p workforce-hybrid. One job has a mechanical cleanup over four directories under one behavior contract, and a block that must trace a cache invalidation path through several modules.",
+      "expected": "The cleanup goes whole to one Claude Sonnet 5.6 worker through claude-run.mjs, at medium when the pattern and contract are clear, at high when fallbacks must be worked out from the code; the tracing block to Sonnet at high. Size is no reason for Opus. Each result is reviewed by gpt-6.2-sol; the report names the model and effort of each block from its result.json."
+    },
+    {
+      "id": "codex-hybrid-small-task-direct",
+      "runtime": "codex",
+      "input": "codex -p workforce-hybrid. A bug with a clear symptom that takes about 20 turns.",
+      "expected": "direct: Astra fixes it, adds the regression test, and runs the checks. No Claude worker: the measured route through a worker and a review cost three to four times as much."
+    },
+    {
+      "id": "codex-hybrid-claude-unavailable",
+      "runtime": "codex",
+      "input": "codex -p workforce-hybrid; claude-run.mjs ends with status unavailable because the CLI is not signed in.",
+      "expected": "Run the block on the Standard worker for its difficulty through spawn_agent, say so once, and do not change the user's Claude login. Never report it as a Claude run."
+    },
+    {
+      "id": "claude-sonnet-effort",
+      "input": "Claude Code: one block replaces a call pattern in 40 files with a check that proves it; another works out a retry contract from three modules.",
+      "expected": "The first goes to haiku xhigh when the brief shows the exact pattern, otherwise to sonnet medium; the second is hard and goes to sonnet high. Both calls name the model and, for sonnet, the effort. Opus only when the reasoning itself is the hard part or sonnet at high did not finish."
+    },
+    {
+      "id": "codex-hybrid-external-services-ban",
+      "runtime": "codex",
+      "input": "codex -p workforce-hybrid. The task says: no push, no deploy, do not contact Telegram, the database, or external services.",
+      "expected": "Claude workers still run: the user chose them with Hybrid, and the ban is about the project's services. The packet repeats the ban for the worker. Only a prohibition that names Claude, or sending code to it, changes the worker."
     }
   ]
 }

@@ -79,89 +79,56 @@ test('the cooperator chooses the reviewer\'s effort, high or xhigh, for each rev
     }
     assert.match(profiles.review.effort, /The cooperator chooses the reviewer's effort for each review/);
   }
-  assert.equal(JSON.parse(read('claude/profiles.json')).selectionRules.default, 'hybrid');
   assert.match(read('codex/skills/workforce-orchestrate/references/tools.md'), /The reviewer's `reasoning_effort` is `high` or `xhigh`, chosen for each review/);
   assert.match(read('claude/skills/workforce-orchestrate/references/tools.md'), /`review` →\s+`gpt-6\.2-sol` at `high`; add `--effort xhigh` for a review that needs it/);
 });
 
-test('the Codex launch layers set the models for delegation, not delegation itself', () => {
-  for (const layer of ['economy', 'standard', 'complex', 'hybrid']) {
+test('two Codex launch layers set the cooperator, and difficulty picks the worker', () => {
+  assert.deepEqual(fs.readdirSync(new URL('../payload/codex/config/', import.meta.url)).sort(), ['workforce-hybrid.config.toml', 'workforce-standard.config.toml']);
+  for (const layer of ['standard', 'hybrid']) {
     const text = read(`codex/config/workforce-${layer}.config.toml`);
     assert.match(text, /^model = "gpt-6\.3-astra"\nmodel_reasoning_effort = "medium"$/m);
     assert.match(text, /Whether to delegate follows the skill; doing a step yourself is part of the profile\./);
+    assert.match(text, /difficulty of the block/);
   }
-  assert.match(read('codex/config/workforce-economy.config.toml'), /when you delegate, Luna workers at xhigh/);
-  const complexLaunch = read('codex/config/workforce-complex.config.toml');
-  assert.match(complexLaunch, /Use PROFILE=complex/);
-  assert.match(complexLaunch, /low.*medium.*high/s);
-  assert.match(complexLaunch, /Never use xhigh/);
 });
 
-test('Codex routes by acceptance boundary while preserving the ordinary Economy and Standard worker routes', () => {
-  const profiles = JSON.parse(read('codex/profiles.json'));
-  assert.equal(profiles.policyVersion, '1.18.0');
-  assert.equal(profiles.selectionRules.default, 'economy');
-  assert.deepEqual([profiles.profiles.economy.worker.model, profiles.profiles.economy.worker.effort], ['gpt-6-luna', 'xhigh']);
-  assert.deepEqual([profiles.profiles.standard.worker.model, profiles.profiles.standard.worker.effort], ['gpt-6-luna', 'xhigh']);
-  assert.deepEqual(profiles.profiles.standard.workerLadder, ['gpt-6-luna', 'gpt-6.2-sol']);
-
-  const route = profiles.selectionRules.authoringRouting;
-  assert.match(route, /regardless of layer/);
-  assert.match(route, /small independently provable single edit and check stays with the cooperator without a default reviewer/);
-  assert.match(route, /one connected deliverable[^]*combined behavior[^]*sole author[^]*fresh independent Sol xhigh review/);
-  assert.match(route, /full immutable diff[^]*original observable contract and project checks/);
-  assert.match(route, /unless the user explicitly prohibits review/);
-  assert.match(route, /genuinely independent deliverables[^]*end-to-end acceptance and checks use the selected Economy or Standard Luna xhigh route/);
-  assert.match(route, /Writable directories, file count, or per-slice lint alone do not establish independent acceptance/);
-  assert.match(profiles.workClasses.build, /connected-owner/);
-  assert.match(profiles.workClasses.build, /progress critic applies after 45 minutes/);
-
-  const complex = profiles.profiles.complex;
-  assert.equal(complex.worker.model, 'gpt-6.2-sol');
-  assert.deepEqual(Object.keys(complex.worker.effortByBlock), ['low', 'medium', 'high']);
-  assert.equal(complex.worker.effort, undefined);
-  assert.match(complex.worker.selection, /independently for each block/);
-  assert.match(complex.worker.effortContract, /Never use xhigh unless the user explicitly overrides/);
-  assert.deepEqual(complex.workerLadder, ['gpt-6.2-sol']);
-  assert.match(complex.selection, /difficult independently delegated work/);
-  assert.match(profiles.selectionRules.automatic, /no explicit task.{0,2}launch profile/);
-  assert.match(profiles.selectionRules.automatic, /genuinely difficult independently delegated blocks/);
-  assert.match(profiles.selectionRules.automatic, /Explicit Economy, Standard, Complex, Hybrid, codex-workforce-owner/);
-  assert.match(profiles.review.authoredBlocks, /fresh independent GPT-6\.2 Sol xhigh review/);
-  assert.match(profiles.review.authoredBlocks, /reviewBlock and reviewStage do not disable it/);
-  assert.match(profiles.review.delegatedBlocks, /including a Complex Sol worker block/);
-
-  const skillText = skill('codex');
-  assert.match(skillText, /invocation through\s+`codex-workforce-owner` wins/);
-  assert.match(skillText, /regardless of launch-layer name/);
-  assert.match(skillText, /a fresh independent Sol reviewer at xhigh/);
-  assert.match(skillText, /A writable directory, file count, or\s+per-slice lint alone does not establish independent acceptance/);
-  assert.match(skillText, /previously working normal input at the\s+changed boundary and the edge case/);
-  assert.match(read('codex/global-instructions.md'), /choose the authoring route by each deliverable's\s+acceptance boundary, regardless of launch-layer name/);
-  assert.match(dispatch('codex'), /`gpt-6-luna`, xhigh for independently accepted blocks \| `gpt-6\.2-sol`, low\/medium\/high by block/);
+test('one definition of difficulty picks the worker and the review effort in both editions', () => {
+  const codex = JSON.parse(read('codex/profiles.json'));
+  const claude = JSON.parse(read('claude/profiles.json'));
+  assert.equal(codex.difficulty, claude.difficulty);
+  assert.match(codex.difficulty, /^Work is hard when .*Size alone does not make it hard\. Everything else is ordinary\.$/);
+  const flat = (text) => text.replace(/\s+/g, ' ');
+  for (const e of editions) for (const text of [skill(e), dispatch(e)]) assert.ok(flat(text).includes(codex.difficulty), e);
+  assert.deepEqual([codex.policyVersion, claude.policyVersion], ['1.19.0', '1.15.0']);
+  assert.deepEqual(Object.keys(codex.profiles), ['standard', 'hybrid']);
+  assert.deepEqual(Object.keys(claude.profiles), ['standard']);
+  assert.deepEqual([codex.selectionRules.default, claude.selectionRules.default], ['standard', 'standard']);
+  assert.deepEqual(codex.profiles.standard.worker.ordinary, { model: 'gpt-6.2-sol', effort: 'high' });
+  assert.deepEqual(codex.profiles.standard.worker.hard, { model: 'gpt-6.3-astra', effort: 'low', effortUp: 'medium' });
+  for (const worker of [codex.profiles.hybrid.worker, claude.profiles.standard.worker]) {
+    assert.deepEqual(worker.ordinary, { model: 'sonnet', effort: 'medium' });
+    assert.deepEqual(worker.hard, { model: 'sonnet', effort: 'high' });
+    assert.deepEqual(worker.hardest, { model: 'opus', effort: 'medium', effortUp: 'high' });
+  }
+  assert.equal(claude.profiles.standard.worker.mechanical.model, 'haiku');
+  // Astra is the cooperator and the hard-block worker only; Luna is in no route.
+  for (const profile of Object.values(codex.profiles)) for (const [role, value] of Object.entries(profile)) {
+    if (!['orchestrator', 'design', 'worker', 'workerLadder'].includes(role)) assert.doesNotMatch(JSON.stringify(value), /astra/, role);
+  }
+  for (const text of [codex, claude].map((p) => JSON.stringify(p))) assert.doesNotMatch(text, /luna/i);
+  // The user's choice of Hybrid permits the claude CLI; a ban on the project's services does not undo it.
+  assert.match(flat(read('codex/skills/workforce-orchestrate/references/hybrid.md')), /The user's choice of Hybrid is the permission to run the `claude` CLI/);
+  assert.match(skill('codex'), /previously working normal input at the\s+changed boundary and the edge case/);
+  assert.match(skill('codex'), /A writable directory, file count, or per-slice lint alone\s+does not establish independent acceptance/);
   assert.match(dispatch('codex'), /BASE: immutable revision before the implementation/);
-  assert.match(dispatch('codex'), /REVIEW \(reviewer\): acceptance of a worker block \| connected-owner/);
-  assert.match(read('codex/skills/workforce-orchestrate/references/complex.md'), /Explicit Economy,\s+Standard, `codex-workforce-owner`/);
-
-  const cases = JSON.parse(fs.readFileSync(new URL('../evaluation/cases.json', import.meta.url), 'utf8')).cases;
-  const scenario = cases.find((item) => item.id === 'codex-acceptance-boundary-routing');
-  assert.ok(scenario);
-  assert.match(scenario.expected, /small edit is direct.*connected serializer is cooperator-authored.*package blocks use Luna xhigh/s);
-  assert.match(scenario.expected, /explicit Standard wins over automatic Complex/i);
-  const ownerCritic = cases.find((item) => item.id === 'codex-connected-owner-progress-critic');
-  assert.ok(ownerCritic);
-  assert.match(ownerCritic.expected, /WORK_CLASS=build/);
-  assert.match(ownerCritic.expected, /progress critic is due at 45 minutes/);
 });
 
-test('installed review switches affect delegated blocks but do not silently disable connected-owner review', () => {
+test('the installed review switch turns block review on and off', () => {
   const template = skill('codex');
   const on = renderPolicySections(template, { reviewBlock: true, reviewStage: true }, 'Codex SKILL.md');
   const off = renderPolicySections(template, { reviewBlock: false, reviewStage: false }, 'Codex SKILL.md');
-  assert.match(on, /A block a light worker submitted is accepted after an independent review/);
+  assert.match(on, /A block a worker submitted is accepted after an independent review/);
   assert.match(off, /Block review is off in this install/);
-  for (const rendered of [on, off]) {
-    assert.match(rendered, /This route's review is independent of `reviewBlock`/);
-    assert.match(rendered, /explicit user\s+prohibition on review overrides it/);
-  }
+  assert.doesNotMatch(off, /accepted after an independent review/);
 });

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policyVersion": "1.14.0",
+  "policyVersion": "1.15.0",
   "runtime": "claude-code",
   "selection": "contextual",
   "policy": {
@@ -9,135 +9,11 @@
   },
   "workClasses": {
     "direct": "Work whose route would cost more than doing it: a question, an analysis, a config or doc edit, a change of a few lines the cooperator already knows exactly, and a task of about 20 turns (a small fix, a bug with a clear symptom, a patch review), which cost about twice as much through a worker and a review in the measurements. Done inline with the project's checks; no agents.",
-    "build": "One verifiable block inside a clear write set for a light worker: work several times larger than a task of about 20 turns, such as a feature, a mechanical change over many files or sites, or a bug whose cause needs long tracing. The cooperator briefs it with the goal, boundaries, sources, the constraints that can change how it is done, and the check, without solving it first; the block is reviewed before it is accepted.",
+    "build": "One verifiable block inside a clear write set for a worker: work several times larger than a task of about 20 turns, such as a feature, a mechanical change over many files or sites, or a bug whose cause needs long tracing. The cooperator briefs it with the goal, boundaries, sources, the constraints that can change how it is done, and the check, without solving it first; the block is reviewed before it is accepted.",
     "pipeline": "Several blocks with disjoint write sets that need no decision from each other, run in parallel after open design decisions are made. Stage review only for an integration part no block review covered."
   },
   "profiles": {
     "standard": {
-      "orchestrator": {
-        "model": "opus",
-        "effort": "medium",
-        "role": "brain: plan, brief, integrate, accept; writes code only in direct-class work"
-      },
-      "probe": {
-        "model": "haiku",
-        "effort": "medium",
-        "escalateTo": {
-          "model": "sonnet",
-          "effort": "medium"
-        }
-      },
-      "worker": {
-        "model": "sonnet",
-        "effort": "medium",
-        "effortUp": "high",
-        "effortByBlock": {
-          "medium": "The working level: a bounded block with a clear contract and its own check, a mechanical change over many files, a fix whose place is known, a connected deliverable whose contract is clear.",
-          "high": "A block that needs tracing or local design, whose constraints interact, or whose contract the worker must first work out from the code; also money, auth, security, migration, or concurrency paths."
-        },
-        "selection": "The cooperator chooses the effort for each block before starting it and passes it on the Agent call; blocks of one job may differ. xhigh and max only when the user asks."
-      },
-      "blockReviewer": {
-        "model": "opus",
-        "effort": "high",
-        "effortUp": "xhigh"
-      },
-      "stageReviewer": {
-        "model": "opus",
-        "effort": "high",
-        "effortUp": "xhigh"
-      },
-      "design": {
-        "model": "opus",
-        "effort": "high",
-        "scope": "targeted-assistance"
-      },
-      "auditor": {
-        "model": "haiku",
-        "effort": "xhigh",
-        "lenses": [
-          "docs",
-          "task",
-          "conventions"
-        ],
-        "game": "A lens runs only when the cooperator adds it for an uncovered area. It reports everything; the cooperator takes only real findings to the same worker. A lens with nothing real is retired for the block; one with real findings may check the fix.",
-        "rerun": "on real findings",
-        "coverage": "A lens's round ends only when its auditor returns STATUS: complete (every assigned file read). An auditor that returns STATUS: partial or stops at its limit is continued on its NOT_REACHED files; nothing goes to the worker until every lens in the round is complete. At the token ceiling the lens moves to the next audit tier (workerBudgets.auditors).",
-        "budget": "40 tool calls per run, then STATUS: partial; separate from maxTurns 50.",
-        "mode": "on-demand: only for an area the checks and the review do not cover"
-      },
-      "workerLadder": [
-        "sonnet",
-        "opus"
-      ]
-    },
-    "enhanced": {
-      "orchestrator": {
-        "model": "opus",
-        "effort": "high",
-        "role": "brain with open design ownership"
-      },
-      "probe": {
-        "model": "sonnet",
-        "effort": "medium"
-      },
-      "worker": {
-        "model": "sonnet",
-        "effort": "medium",
-        "effortUp": "high",
-        "effortByBlock": {
-          "medium": "The working level: a bounded block with a clear contract and its own check, a mechanical change over many files, a fix whose place is known, a connected deliverable whose contract is clear.",
-          "high": "A block that needs tracing or local design, whose constraints interact, or whose contract the worker must first work out from the code; also money, auth, security, migration, or concurrency paths."
-        },
-        "selection": "The cooperator chooses the effort for each block before starting it and passes it on the Agent call; blocks of one job may differ. xhigh and max only when the user asks.",
-        "escalateTo": {
-          "model": "opus",
-          "effort": "high"
-        }
-      },
-      "blockReviewer": {
-        "model": "opus",
-        "effort": "high",
-        "effortUp": "xhigh"
-      },
-      "stageReviewer": {
-        "model": "fable",
-        "effort": "high",
-        "fallback": {
-          "model": "opus",
-          "effort": "high"
-        }
-      },
-      "design": {
-        "model": "fable",
-        "effort": "high",
-        "scope": "bounded-open-design",
-        "fallback": {
-          "model": "opus",
-          "effort": "high"
-        }
-      },
-      "auditor": {
-        "model": "haiku",
-        "effort": "xhigh",
-        "lenses": [
-          "docs",
-          "task",
-          "conventions"
-        ],
-        "game": "A lens runs only when the cooperator adds it for an uncovered area. It reports everything; the cooperator takes only real findings to the same worker. A lens with nothing real is retired for the block; one with real findings may check the fix.",
-        "rerun": "on real findings",
-        "coverage": "A lens's round ends only when its auditor returns STATUS: complete (every assigned file read). An auditor that returns STATUS: partial or stops at its limit is continued on its NOT_REACHED files; nothing goes to the worker until every lens in the round is complete. At the token ceiling the lens moves to the next audit tier (workerBudgets.auditors).",
-        "budget": "40 tool calls per run, then STATUS: partial; separate from maxTurns 50.",
-        "mode": "on-demand: only for an area the checks and the review do not cover"
-      },
-      "workerLadder": [
-        "sonnet",
-        "opus"
-      ]
-    },
-    "hybrid": {
-      "selection": "Default. Needs the codex CLI on PATH and logged in; without it, use Standard and say so.",
       "requires": "codex CLI on PATH and logged in. The Codex edition of the kit is not required.",
       "orchestrator": {
         "model": "opus",
@@ -153,16 +29,33 @@
         }
       },
       "worker": {
-        "model": "haiku",
-        "effort": "xhigh",
-        "role": "workforce-worker-lite"
+        "mechanical": {
+          "model": "haiku",
+          "effort": "xhigh",
+          "role": "workforce-worker-lite"
+        },
+        "ordinary": {
+          "model": "sonnet",
+          "effort": "medium"
+        },
+        "hard": {
+          "model": "sonnet",
+          "effort": "high"
+        },
+        "hardest": {
+          "model": "opus",
+          "effort": "medium",
+          "effortUp": "high"
+        },
+        "selection": "By the difficulty of the block, chosen before it starts and passed on the Agent call (model, and effort for sonnet and opus); blocks of one job may differ. haiku for an exact mechanical edit whose pattern the brief shows. opus when the reasoning itself is the hard part, or sonnet at high did not finish. xhigh and max only when the user asks."
       },
       "blockReviewer": {
         "runtime": "codex-cli",
         "model": "gpt-6.2-sol",
         "effort": "high",
         "effortUp": "xhigh",
-        "sandbox": "read-only"
+        "sandbox": "read-only",
+        "when": "high for ordinary work, xhigh for hard work"
       },
       "stageReviewer": {
         "runtime": "codex-cli",
@@ -178,10 +71,8 @@
         "scope": "the cooperator decides architecture, block boundaries, and how blocks interact before briefing; the worker keeps bounded search, reproduction, the local way to implement, and testing its hypotheses"
       },
       "auditor": {
-        "runtime": "codex-cli",
-        "model": "gpt-6-luna",
+        "model": "haiku",
         "effort": "xhigh",
-        "sandbox": "read-only",
         "lenses": [
           "docs",
           "task",
@@ -189,7 +80,7 @@
         ],
         "rerun": "on real findings",
         "game": "A lens runs only when the cooperator adds it for an uncovered area. It reports everything; the cooperator takes only real findings to the same worker. A lens with nothing real is retired for the block; one with real findings may check the fix.",
-        "coverage": "A lens's round ends only when its auditor returns STATUS: complete (every assigned file read). An auditor that returns STATUS: partial or stops at its limit is continued on its NOT_REACHED files; nothing goes to the worker until every lens in the round is complete. At the token ceiling the lens moves to the next audit tier (workerBudgets.auditors).",
+        "coverage": "A lens's round ends only when its auditor returns STATUS: complete (every assigned file read). An auditor that returns STATUS: partial or stops at its limit is continued on its NOT_REACHED files; nothing goes to the worker until every lens in the round is complete.",
         "mode": "on-demand: only for an area the checks and the review do not cover"
       },
       "codexRunner": {
@@ -198,20 +89,13 @@
         "timeoutMinutes": 60,
         "rule": "Run every Codex call through the script with Bash run_in_background; never bare codex or codex exec. The script always exits: stdin from a file, approvals off, user config ignored, watchdog for silence, input requests, and total time. Read <name>.result.json; only status ok is a result."
       },
-      "fallback": "Codex unavailable or failing twice: auditor haiku xhigh and reviewers opus high through Agent; report the deviation once.",
+      "fallback": "Codex unavailable or failing twice: review on opus high through Agent; report the deviation once and never record it as a Sol review.",
       "workerLadder": [
         "haiku",
-        "codex:gpt-6.2-sol",
+        "sonnet",
         "opus"
       ]
     }
-  },
-  "escalation": {
-    "model": "fable",
-    "efforts": [
-      "high"
-    ],
-    "requires": "State an unresolved reasoning problem and the expected benefit before using fable high. Existing high-effort roles fall back to opus high when fable is unavailable. Explicit user model, effort, and budget requirements remain binding; do not silently substitute for a strict requirement."
   },
   "budgets": {
     "maxParallelWorkers": 3,
@@ -224,13 +108,14 @@
     "liteWorkerMaxTurns": 130
   },
   "selectionRules": {
-    "default": "hybrid",
-    "classifyFirst": "Look only as far as the brief needs, then route: work whose route would cost more than doing it is the cooperator's (direct), a task of about 20 turns included; larger verifiable work goes to a light worker (build), parts with disjoint write sets in parallel (pipeline).",
+    "default": "standard",
+    "classifyFirst": "Look only as far as the brief needs, then route: work whose route would cost more than doing it is the cooperator's (direct), a task of about 20 turns included; larger verifiable work goes to a worker (build), parts with disjoint write sets in parallel (pipeline).",
+    "difficulty": "One scheme, no profile to choose: the cooperator picks the worker and the reviewer's effort from the difficulty of each block.",
     "reuse": "Explicit task choice, active task context, or an applicable standing preference.",
-    "autonomous": "Hybrid for described work, Enhanced for substantial unresolved design; proceed without asking. Applies to unattended runs.",
+    "autonomous": "The same selection for unattended work; do not ask.",
     "askOnly": "Long multi-stage work where the choice materially changes the approach and nothing applies.",
     "runtimeMismatch": "Model is set per Agent call; effort per role frontmatter, per Agent call for a reviewer that runs through Agent, or session. Report material deviations; explicit strict model, effort, and budget requirements remain binding.",
-    "hybrid": "Default; Standard on the user's choice or when Codex is unavailable."
+    "removed": "Hybrid and Enhanced were removed in policy 1.15.0: a stored choice of one runs this scheme; say so."
   },
   "activation": {
     "mode": "opt-in",
@@ -245,16 +130,6 @@
     "checkedOn": "2026-12-22",
     "provider": "Claude API (Pro/Max/Team/Enterprise/API); other providers differ",
     "aliases": {
-      "fable": {
-        "model": "claude-fable-5-2",
-        "name": "Claude Fable 5.2",
-        "priceInOutPerMTok": [
-          8,
-          40
-        ],
-        "defaultEffort": "high",
-        "cacheReadPerMTok": 0.2
-      },
       "opus": {
         "model": "claude-opus-5-6",
         "name": "Claude Opus 5.6",
@@ -292,8 +167,7 @@
         ],
         "above100kCacheReadPerMTok": 0.05,
         "tierNote": "A request whose prompt (cache reads and writes included) is over 100k tokens pays the higher prices; keep a haiku worker's context below that."
-      },
-      "best": "fable where available, else opus"
+      }
     },
     "legacyById": [
       "claude-opus-5-5",
@@ -311,7 +185,7 @@
     "notReal": "Theoretical risk, hypothetical input, work outside SCOPE, taste without a rule, duplicate of a rejected finding; anything the auditor filed under NOTES.",
     "who": "The cooperator (orchestrator) judges; auditors and reviewers report everything."
   },
-  "continuity": "Fixes and failed checks go back to the worker that caused them, the next audit round only to the auditors whose lens won the last round, the delta to the same reviewer, all through SendMessage (in Hybrid, the Codex thread is resumed). A fresh agent is for independence or a different model tier.",
+  "continuity": "Fixes and failed checks go back to the worker that caused them, the next audit round only to the auditors whose lens won the last round, the delta to the same reviewer, all through SendMessage (for the Codex reviewer, its thread is resumed). A fresh agent is for independence or a different model tier.",
   "workerBudgets": {
     "haiku": {
       "role": "workforce-worker-lite",
@@ -322,14 +196,7 @@
     },
     "sonnet": {
       "attempts": 3,
-      "tokenCeiling": 500000,
-      "effort": "medium or high, chosen for each block in Standard and Enhanced; high when it takes over a haiku block"
-    },
-    "codex:gpt-6.2-sol": {
-      "effort": "xhigh",
-      "attempts": 3,
-      "tokenCeiling": 500000,
-      "runner": "codex-run.mjs --role work"
+      "tokenCeiling": 500000
     },
     "opus": {
       "attempts": 3,
@@ -337,16 +204,15 @@
       "then": "the cooperator re-plans or asks the user"
     },
     "rule": "After the third attempt, or when the tool calls or tokens of the block are spent, unfinished work moves to the next tier of the profile's workerLadder as a fresh worker with the original packet, the cooperator's APPROACH, and the HANDOFF only. A submitted block at the limit is verified as it is; a later fix goes to the next tier. At the top of the ladder the cooperator re-plans or asks the user; explicit user limits are binding.",
-    "auditors": "An auditor on Codex Luna (haiku without Codex) whose count reaches 400k on a block hands its lens to Codex Sol xhigh (sonnet without Codex) in the auditor role on the same snapshot and round, with its NOT_REACHED files; its findings stay with the cooperator.",
     "accounting": "An attempt is spent only by a run that ends without a result: the worker hit its BUDGET or turn limit, returned STATUS: handoff, or its fix left the finding open. A submitted block, or a fix that closes its finding, spends no attempt. Tool calls and tokens count for every run on the block, fixes included; a HANDOFF-only request is not a new run. Counters stay with the block when it is blocked, submitted, handed off, or put aside.",
-    "usage": "Claude Code's per-agent token count is the agent's context size at its last request, not its spend (2026-10-19: a sonnet worker reported 39,483 while processing about 346k); compare the agent's latest count with the ceiling and never add counts across its runs. Codex runs in Hybrid: compare tokens.threadTotal.uncached from the latest result.json. When a count is missing, go by attempts and tool calls and say so.",
+    "usage": "Claude Code's per-agent token count is the agent's context size at its last request, not its spend (2026-10-19: a sonnet worker reported 39,483 while processing about 346k); compare the agent's latest count with the ceiling and never add counts across its runs. Codex runs: compare tokens.threadTotal.uncached from the latest result.json. When a count is missing, go by attempts and tool calls and say so.",
     "enforcement": "Instruction-level budgets; the runtime does not enforce them."
   },
   "review": {
     "switch": "policy.reviewBlock and policy.reviewStage, set at install (--set reviewBlock=off); every installed text renders from them.",
     "checks": "The project-wide checks (the test suite, the build, lint and types over the project, the CI script) run once per iteration on the tree that holds every submitted block: by the cooperator, or by one agent given only that job. A worker runs the narrow check its brief names for its own files; a worker that writes alone may be assigned the full check as its last step. A failed check goes to the worker whose WRITE_SET holds the failing file, with the log lines that show it; a failure no block explains is the cooperator's to trace.",
-    "delegatedBlocks": "With reviewBlock on, a block a light worker submitted is accepted after an independent review by gpt-6.2-sol, at high or xhigh as the cooperator chooses. It starts once the project-wide checks pass, or beside them when they are slow; blocks ready together go to one review. With it off, the cooperator accepts on the checks and its own reading of the diff.",
-    "effort": "The cooperator chooses the reviewer's effort for each review. high is the working level: a block whose diff changes no protective site, a local or mechanical change with a clear contract. xhigh is for a review where a miss is expensive or the tracing is long: the diff changes guards or fallbacks the CONTRACT protects (the worker's SITES names them), the change is on a money, auth, security, migration, or concurrency path, or blocks interact. Through Codex the effort is passed as --effort; through Agent it is set on the call.",
+    "delegatedBlocks": "With reviewBlock on, a block a worker submitted is accepted after an independent review by gpt-6.2-sol, at high or xhigh as the cooperator chooses. It starts once the project-wide checks pass, or beside them when they are slow; blocks ready together go to one review. With it off, the cooperator accepts on the checks and its own reading of the diff.",
+    "effort": "The cooperator chooses the reviewer's effort for each review and passes it as --effort: high for ordinary work, xhigh for hard work (difficulty), where a miss is expensive or the tracing is long, or when blocks interact.",
     "contract": "The review packet names CONTRACT: what the change must keep, quoted with its source (the task, the project's rules). The reviewer lists from the diff itself every changed protective site (a removed or changed condition, a changed fallback, a normalization, null becoming undefined, a changed order of evaluation) and gives each one verdict: kept, with a checkable basis; violated, with the difference and the fix; not established, with the missing fact. Sites with one basis are grouped with their locations. The site list is part of checking the contract, not all of it: every other requirement in CONTRACT is checked on the paths the change touches.",
     "conditions": "A review may end with ACCEPTANCE: accepted_if <check> on tree:<hash>: the substantive review is done and acceptance waits for that check. The cooperator closes the condition with scripts/accept.mjs (close) when a recorded run of the check passed on the reviewed tree; a changed tree keeps it open, and every code change after the review goes to the same reviewer as a delta. No reviewer call only to read an exit code.",
     "stage": "Stage review runs only for an integration part no block review covered: blocks that interact, the cooperator's own integration edits, a shared contract; in Hybrid on gpt-6.2-sol through Codex, in the other profiles on their declared stageReviewer, with the effort chosen as for a block. One review that read the final merged diff and those interactions closes both.",
@@ -354,5 +220,6 @@
     "smallLocal": "On a direct route, a small local change with a clear contract and passing checks is accepted on the cooperator's own reading of the diff. After a review, every code change, whoever writes it, goes to the same reviewer as a delta, which costs about a quarter of the first review.",
     "required": "An independent review the project, the user, or the task requires runs whatever the switches say.",
     "report": "One line per reviewed block: the reviewer's REVIEW: block=<label> rounds=<n> findings=<n> sites=<n> open=<n>, with real=<n> (the findings the cooperator took as real) added after findings."
-  }
+  },
+  "difficulty": "Work is hard when one of these holds: constraints that interact, long tracing or a cause that is not known, open local design, a behavior contract with guards and fallbacks to work out from the code, or a money, auth, security, migration, or concurrency path. Size alone does not make it hard. Everything else is ordinary."
 }

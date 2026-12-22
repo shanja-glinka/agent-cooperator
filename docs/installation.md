@@ -17,27 +17,6 @@ npx --yes github:shanja-glinka/agent-cooperator codex status
 npx --yes github:shanja-glinka/agent-cooperator codex uninstall
 ```
 
-The package also exposes an optional `codex-workforce-owner` command for an
-explicitly selected, single-owner task. From a repository clone, run it as:
-
-```sh
-node bin/codex-workforce-owner.js 'Implement and verify this connected change'
-```
-
-It starts Codex with the `workforce-standard` profile and appends the packaged
-owner route to the task. The exec form accepts native Codex options and one task
-argument after `--`:
-
-```sh
-node bin/codex-workforce-owner.js exec --json -C "$PWD" -- 'Implement and verify this connected change'
-```
-
-The command does not set approval or sandbox options. It is opt-in; the ordinary
-installed workflow chooses the same route from the task's acceptance boundary
-across profiles and in a session without a specified profile. It does not replace required checks or review, and an
-explicit user prohibition on review remains binding. The wrapper is a package
-command, not a file copied into Codex home by the installer.
-
 `install` and `update` also take `--set KEY=on|off`, which sets one install-policy
 switch for that run. `reviewBlock` (review of the blocks light workers submit)
 and `reviewStage` (stage review of interacting pipeline blocks) are both on by
@@ -82,8 +61,7 @@ CODEX_HOME/
   skills/workforce-progress-critic/...
   skills/workforce-smoke/...
   workforce-standard.config.toml
-  workforce-economy.config.toml
-  workforce-complex.config.toml
+  workforce-hybrid.config.toml
   codex-workforce/profiles.json
   codex-workforce/manifest.json
   AGENTS.md                         (or the active AGENTS.override.md)
@@ -195,7 +173,7 @@ or change `[agents]` settings. If your configuration disables subagents, install
 does not silently enable them. You must resolve that runtime setting yourself.
 
 Run `status` to verify owned files, links, and the effective instruction block. It also
-prints a `routing:` section: the policy version, the default profile's worker, block and
+prints a `routing:` section: the policy version, the default profile's workers, block and
 stage reviewers, and ladder; for Codex it also lists the progress critic and the
 launch-layer wait limits. This is a file-level check. It does not prove account model access, runtime dispatch,
 instruction-following quality, or a successful product implementation.
@@ -204,13 +182,13 @@ For native CLI profile layers, current Codex supports:
 
 ```sh
 codex -p workforce-standard
-codex -p workforce-economy
-codex -p workforce-complex
+codex -p workforce-hybrid
 ```
 
-These three optional shortcuts explicitly choose a profile and set the root model/effort
+These two optional shortcuts explicitly choose a profile and set the root model/effort
 for that launch. Future sessions can choose their own profile.
-All three layers also set `[features.multi_agent_v2]` wait limits: a wait returns as soon as an
+`workforce-hybrid` also needs the `claude` CLI on PATH and signed in; without it the
+work runs on the Standard workers and the report says so. Both layers also set `[features.multi_agent_v2]` wait limits: a wait returns as soon as an
 agent sends a message or finishes, and otherwise lasts 20 minutes.
 Each layer also supplies a short `developer_instructions` value identifying the
 explicit choice. As with other Codex config layers, this replaces that configuration

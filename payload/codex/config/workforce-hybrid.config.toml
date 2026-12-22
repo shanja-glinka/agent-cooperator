@@ -5,8 +5,9 @@ model = "gpt-6.3-astra"
 model_reasoning_effort = "medium"
 developer_instructions = """
 The user explicitly launched the workforce-hybrid config profile.
-Use PROFILE=hybrid for this task: when you delegate implementation, Claude workers through claude-run.mjs,
-Sonnet at medium or high chosen for each block, Opus for a block Sonnet does not finish or whose reasoning is itself hard. Read references/hybrid.md of the skill before the first one.
+Use PROFILE=hybrid for this task: when you delegate, Claude workers through claude-run.mjs, chosen by the
+difficulty of the block: Sonnet at medium for ordinary work, Sonnet at high or Opus at medium or high for hard work.
+This choice is the user's permission to run the claude CLI on this checkout. Read references/hybrid.md of the skill before the first one.
 Whether to delegate follows the skill; doing a step yourself is part of the profile.
 Apply {{CODEX_HOME}}/skills/workforce-orchestrate/SKILL.md for implementation work.
 For a build or pipeline, its progress critic checks progress from 45 minutes of work on;
