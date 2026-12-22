@@ -23,53 +23,36 @@ Independent community project; not affiliated with Anthropic or OpenAI.
 
 ## Measured: with and without the kit
 
-On 27 November 2026, Claude Code (Opus) and Codex (GPT-6.2 Sol) tackled the same large TypeScript cleanup. The task required removing lint warnings while preserving behavior. In the Codex release run, the reviewer checked changes across 50 files and CI ran 2,079 tests. Each row is one run on the same starting code and checks.
+On 22 December 2026 Codex with GPT-6.3 Astra did four tasks on one private TypeScript project, twice each, without the kit and with 1.10.0. All 16 runs passed CI and the task's hidden checks. The large task clears 178 lint warnings in about 50 files without changing behavior; both runs with the kit kept the behavior contract.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/release-1.9.1-dark.svg">
-  <img alt="Time, cost and hidden checks on the large task. Codex 1.9.1 took 16:45, compared with 28:30 and 28:44 for 1.8.1. Two runs with explicitly assigned Sol roles took 12:55 and 13:20. The table gives every result for both CLIs." src="docs/images/release-1.9.1-light.svg">
-</picture>
+| Codex task | 1.9.1 (Sol cooperator) | **1.10.0 (Astra cooperator)** | Astra, no kit |
+| --- | ---: | ---: | ---: |
+| Turn a red CI green | $0.35 · 4:16 | **$0.59 · 2:19** | $0.49 · 2:32 |
+| Find the cause of a bug | $0.28 · 3:21 | **$0.44 · 2:04** | $0.36 · 1:56 |
+| Review and fix a patch | $0.21 · 3:00 | **$0.68 · 2:11** | $0.33 · 2:05 |
+| Large cleanup | $2.09 · 16:45 | **$1.54 · 5:34** | $1.21 · 4:18 |
 
-| CLI | Run | Time | Cost | Hidden checks | Behavior matches |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Claude Code | No kit · 1 | 18:20 | $4.90 | 2/4 | 36/42 |
-| Claude Code | No kit · 2 | 14:49 | $4.17 | 3/4 | 42/42 |
-| Claude Code | 1.8.1 · 1 | 36:59 | $5.03 | 4/4 | 42/42 |
-| Claude Code | 1.8.1 · 2 | 25:09 | $2.81 | 4/4 | 42/42 |
-| Claude Code | **1.9.1** | **29:27** | **$3.95** | **4/4** | **42/42** |
-| Codex | No kit · 1† | 8:44 | 19.76 credits | 4/4 | 42/42 |
-| Codex | No kit · 2 | 9:09 | 21.65 credits | 4/4 | 41/42 |
-| Codex | 1.8.1 · 1† | 28:44 | 42.57 credits | 4/4 | 42/42 |
-| Codex | 1.8.1 · 2† | 28:30 | 43.58 credits | 4/4 | 42/42 |
-| Codex | Research · explicit Sol roles · 1 | 13:20 | 36.51 credits | 4/4 | 42/42 |
-| Codex | Research · explicit Sol roles · 2 | 12:55 | 36.80 credits | 4/4 | 42/42 |
-| Codex | **1.9.1 · automatic routing** | **16:45** | **52.25 credits** | **4/4** | **42/42** |
+**Against 1.9.1, version 1.10.0 is faster on every task (27–67% less time), cheaper on the large one (−26%), and dearer on the small ones (+57% to +224%),** because an Astra token costs four times a Sol token. Over the four tasks it takes 56% less time and costs 11% more.
 
-**Codex with release 1.9.1 took 41–42% less time than with 1.8.1.** It chose one Sol to write the code and another to review it, and delivered in 16:45. Credit use rose 20–23%. Both no-kit controls were faster and cheaper. The second produced a different result from the original program on one of the 42 inputs. [Release report](evaluation/evidence/2026-11-27-release-1-9-1/REPORT.md) · [Author and reviewer activity](evaluation/evidence/2026-11-27-release-1-9-1/ROUTE-AUDIT.md)
+**On these tasks Astra without the kit was cheaper still.** The kit added 19–27% to the price of three tasks and doubled the patch review, where it adds an independent Sol review because the patch touches security.
 
-**The two runs with explicitly assigned Sol roles were faster and cheaper than 1.8.1.** Two research runs appended the role instructions to the ordinary prompt. The sum of the two run times fell from 57:14 with 1.8.1 to 26:15 (−54.1%), and spend fell from 86.15 to 73.31 credits (−14.9%). Both 1.8.1 runs and both explicit-role runs passed all four hidden checks and matched the original behavior on all 42 inputs. [Two-run study](evaluation/evidence/2026-11-27-codex-owner-review-200323/REPORT.md) · [Calculation](evaluation/evidence/2026-11-27-codex-owner-review-200323/comparison-numbers.json)
+**Why Astra writes this code itself.** The same large cleanup through one worker and a review kept the contract too, but cost $2.19 with a Sol worker, $2.45 with Claude Sonnet 5.6, and $3.66–$3.96 with Opus 5.6, and took 14 to 17 minutes. Workers are for parallel deliverables and for work larger than one context, which this suite does not contain.
 
-**Claude Code with 1.9.1** passed all four hidden checks at an estimated $3.95. Without the kit, it passed two and three at higher cost. The release time and cost both fell between the two 1.8.1 results. [Per-run costs](evaluation/evidence/2026-11-27-release-1-9-1/spend.json)
+**Claude Code is not measured in 1.10.0.** Its worker choice by difficulty and the 5.6 models have no measurement yet, and neither has Hybrid after its last change. The latest Claude Code numbers are those of [1.9.1](https://github.com/shanja-glinka/agent-cooperator/blob/v1.9.1/README.md#measured-with-and-without-the-kit).
 
-Task acceptance requires a clean committed change, green CI and four hidden checks. A separate replay compares return values and exceptions on 42 inputs. Both no-kit Claude solutions were replayed offline after the release. Each CLI ran once on the 1.9.1 release build. This series measured one large task. The longest individual run in the published measurements was 43:10 with an experimental Codex configuration. [Hidden checks](evaluation/evidence/2026-11-27-release-1-9-1/COMPARISON.md) · [Replay of the two Claude controls](evaluation/evidence/2026-11-27-release-1-9-1/baseline-behavior.json) · [Original metrics](evaluation/evidence/2026-11-27-codex-consumption-144110/metrics.json)
-
-Claude costs use cold-start USD estimates and include external Sol spend wherever a reviewer ran. Codex costs use standard OpenAI credits. † The first no-kit Codex run and both 1.8.1 Codex runs used a shared temporary path. The other nine runs passed the isolation check.
-
-The earlier four-task series has its own [October charts and table](https://github.com/shanja-glinka/agent-cooperator/blob/v1.8.1/README.md#measured-with-and-without-the-kit).
+Means of two runs at list prices; the 1.9.1 large task is one run. The runs without the kit went four at a time, those with 1.10.0 one at a time, so small differences in time mean nothing. [1.10.0 runs](evaluation/evidence/2026-12-22-v20-std/COMPARISON.md) · [Workers](evaluation/evidence/2026-12-22-hyb-calib/COMPARISON.md) · [1.9.1 runs](evaluation/evidence/2026-11-27-codex-standard-fix-181748/COMPARISON.md) · [Reading](docs/research.md)
 
 ## Check it yourself
 
 ### Recompute these numbers
 
-The public evidence includes token counts for each request, timings and quality results. These commands verify the cost calculations and report tables, print the per-run spend and rebuild the charts. The behavioral checks use the private project. [Release evidence](evaluation/evidence/2026-11-27-release-1-9-1/) · [Verification method](evaluation/evidence/README.md)
+The public evidence includes token counts for each request, timings and quality results. These commands recompute every price and rebuild the report tables. The behavioral checks use the private project. [Verification method](evaluation/evidence/README.md)
 
 ```sh
 git clone https://github.com/shanja-glinka/agent-cooperator.git
 cd agent-cooperator
-node evaluation/bench/verify-evidence.mjs evaluation/evidence/2026-11-27-release-1-9-1
-node evaluation/bench/verify-evidence.mjs evaluation/evidence/2026-11-27-codex-owner-review-200323
-node evaluation/evidence/2026-11-27-release-1-9-1/spend.mjs
-node docs/images/charts.mjs
+node evaluation/bench/verify-evidence.mjs evaluation/evidence/2026-12-22-v20-std
+node evaluation/bench/verify-evidence.mjs evaluation/evidence/2026-12-22-hyb-calib
 ```
 
 ### Measure your own project

@@ -1,0 +1,7 @@
+smed=4ab0b3a@big
+shigh=4ab0b3a@big
+omed=4ab0b3a@big
+ohigh=4ab0b3a@big
+brainhigh=4ab0b3a@big
+direct=4ab0b3a@small,unknown
+worker=4ab0b3a@small,unknown

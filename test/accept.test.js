@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,6 +10,7 @@ const EDITIONS = ['claude', 'codex'].map((edition) => path.resolve(import.meta.d
 
 async function repo() {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'accept-'));
+  process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
   const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
   git('init', '-q');
   git('config', 'user.email', 'test@example.com');

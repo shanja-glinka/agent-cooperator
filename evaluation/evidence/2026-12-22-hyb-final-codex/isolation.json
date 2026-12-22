@@ -1,0 +1,92 @@
+{
+ "big-eco-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-eco-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-hyb-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-hyb-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-nokit-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-nokit-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "review-hyb-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "review-hyb-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "review-nokit-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "review-nokit-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "small-hyb-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "small-hyb-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "small-nokit-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "small-nokit-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "unknown-hyb-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "unknown-hyb-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "unknown-nokit-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "unknown-nokit-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ }
+}

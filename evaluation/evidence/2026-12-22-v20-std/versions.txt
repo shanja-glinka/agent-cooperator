@@ -1,0 +1,6 @@
+claude 2.1.355 (Claude Code) (~/Work/Homework/codex-workforce/evaluation/runs/2026-12-22-v20-std/bin/claude-launch)
+codex codex-cli 0.179.0 (~/.nvm/versions/node/v24.22.0/lib/node_modules/@openai/codex/bin/codex.js)
+claude print background wait ceiling ms 0
+codex launch workforce-hybrid
+node v24.22.0 (~/.nvm/versions/node/v24.22.0/bin/node)
+npm 11.8.0

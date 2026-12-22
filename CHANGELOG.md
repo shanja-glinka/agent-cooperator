@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.10.0 — 2026-12-22
+
+**Removed**
+
+- Codex profiles Economy and Complex, with their launch layers `workforce-economy` and `workforce-complex`. A stored choice of one runs as Standard; `codex -p workforce-economy` no longer starts.
+- The Hybrid, Standard and Enhanced choice in Claude Code. There is one scheme.
+- The `codex-workforce-owner` command. GPT-6.2 Sol is a worker and the reviewer, not a cooperator.
+- GPT-6 Luna and Claude Fable from every route.
+
+**Changed**
+
+- Codex: GPT-6.3 Astra is the cooperator, at medium, or at high by your choice.
+- Two Codex profiles: Standard, the default, with OpenAI workers, and Hybrid with Claude workers.
+- The difficulty of a block picks its worker and the effort of its review. Ordinary work goes to GPT-6.2 Sol high or Claude Sonnet 5.6 medium; hard work to GPT-6.3 Astra low or medium, Sonnet high, or Opus 5.6 medium or high. Haiku 5.5 takes exact mechanical edits in Claude Code. The reviewer is GPT-6.2 Sol, at high, or at xhigh for hard work.
+- In Codex, Astra does connected work itself, up to about 50 files. It delegates large parallel deliverables, work larger than one context, and what you ask a worker to write.
+- `reviewBlock=off` now turns off every block review the kit starts by itself.
+- Claude models are 5.6: Opus 5.6 and Sonnet 5.6. There is no Haiku 5.6; Haiku stays 5.5.
+
+**Added**
+
+- `claude-run.mjs` runs a Claude worker from Codex: it always ends, resumes a worker for fixes, and reports status and tokens.
+- The bench runs one cell at a time, limits a cell's memory, and ends the processes it leaves behind (`guard.mjs`).
+
+Measurements: [README](README.md#measured-with-and-without-the-kit). Policies: Codex 1.20.0, Claude Code 1.15.0.
+
 ## 1.9.1 — 2026-11-27
 
 - Codex chooses how to staff a task from its acceptance criteria. GPT-6.2 Sol can implement one connected deliverable and have a second Sol review the complete change. Standard uses Luna for separately deliverable implementation blocks. Complex uses GPT-6.2 Sol workers at low, medium or high effort according to the block.

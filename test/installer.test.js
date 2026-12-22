@@ -266,6 +266,7 @@ test('manifest package version comes from invoked package.json', async () => {
 
 async function makeFixture(codexHomeName = 'Codex Home', packageVersion = '1.0.0') {
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'codex-workforce-test-'));
+  process.on('exit', () => fssync.rmSync(temp, { recursive: true, force: true }));
   const packageRoot = path.join(temp, 'package root');
   const codexHome = path.join(temp, codexHomeName);
   const skillsDir = path.join(temp, 'Native Skills');

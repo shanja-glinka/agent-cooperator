@@ -1,0 +1,42 @@
+{
+ "big-std-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-std-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "review-std-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "review-std-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "small-std-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "small-std-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "unknown-std-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "unknown-std-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ }
+}

@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 const GUARD = path.resolve(import.meta.dirname, '..', 'evaluation', 'bench', 'guard.mjs');
-const skip = process.platform === 'win32';
+const skip = process.platform !== 'darwin'; // the bench runs on macOS only
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 // Child processes of the test itself stay zombies until reaped, so the cell runs under a shell of its own.
 const until = async (check, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end;) { if (check()) return true; await new Promise((r) => { setTimeout(r, 50); }); } return check(); };

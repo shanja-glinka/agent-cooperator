@@ -1,6 +1,6 @@
 # Research and routing rationale
 
-The v12 section below was prepared on 2026-11-15, the v10 and v11 sections on
+The 1.10.0 section below was prepared on 2026-12-22, the v12 section on 2026-11-15, the v10 and v11 sections on
 2026-10-21, the v9, v8, v7, v6, and v5 sections on 2026-10-20, and the Route Decision synthesis on 2026-10-19,
 all for both editions.
 The earlier Claude Code configuration survey was recorded on 2026-09-17; later
@@ -8,6 +8,39 @@ project observations carry their own dates. Those historical reports are not
 current routing instructions or independently repeated benchmarks for this kit.
 The authoritative workflow is the [Codex orchestration skill](../payload/codex/skills/workforce-orchestrate/SKILL.md)
 and its [Claude counterpart](../payload/claude/skills/workforce-orchestrate/SKILL.md).
+
+## Release 1.10.0 — 2026-12-22: who writes the code
+
+Codex policy 1.20.0, Claude policy 1.15.0. One private TypeScript project, two runs per
+row, list prices. The large task clears 178 lint warnings in about 50 files under one
+behavior contract. Every run in the table kept the contract and passed CI.
+
+| Large task, GPT-6.3 Astra as the cooperator | Price | Time |
+| --- | ---: | ---: |
+| Astra alone, no kit | $1.21 | 4:18 |
+| Kit 1.10.0, Astra does it itself | $1.54 | 5:34 |
+| One GPT-6.2 Sol worker and a Sol review | $2.19 | 13:40 |
+| One Claude Sonnet 5.6 medium worker and a Sol review | $2.45 | 14:39 |
+| Sonnet 5.6 high | $2.60 | 15:51 |
+| Opus 5.6 medium | $3.66 | 15:42 |
+| Opus 5.6 high | $3.96 | 17:27 |
+| Astra at high, Opus 5.6 medium | $4.08 | 15:22 |
+
+- **Delegation.** On a task of this size a worker roughly doubled the price and tripled
+  the time. On two tasks of about 20 turns it cost three to four times as much. So Astra
+  does such work itself; workers are for parallel deliverables and work larger than one
+  context. That boundary is a judgment: nothing larger was measured.
+- **Claude worker.** Opus cost 49–62% more than Sonnet medium and kept the same contract.
+  So Sonnet medium is the working level. Two runs per level do not separate Sonnet medium
+  from high.
+- **Not measured.** Astra as a worker, two or more workers in parallel, and Hybrid after
+  its last change: in two earlier Hybrid runs Astra took the Claude CLI for a forbidden
+  external service and used Sol. The text now says that choosing Hybrid permits it.
+
+Evidence: [1.10.0 on Codex](../evaluation/evidence/2026-12-22-v20-std/COMPARISON.md),
+[worker calibration](../evaluation/evidence/2026-12-22-hyb-calib/COMPARISON.md),
+[no kit and Sol worker](../evaluation/evidence/2026-12-22-hyb-final-codex/COMPARISON.md).
+In that last run the column `hyb` is a Sol worker too, for the reason above.
 
 ## v12 (release 1.7.0) — 2026-11-15: iterations and the reviewer's effort
 

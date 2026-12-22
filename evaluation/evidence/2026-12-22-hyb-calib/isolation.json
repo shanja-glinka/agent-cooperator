@@ -1,0 +1,92 @@
+{
+ "big-brainhigh-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-brainhigh-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-ohigh-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-ohigh-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-omed-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-omed-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-shigh-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-shigh-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-smed-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "big-smed-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "small-direct-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "small-direct-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "small-worker-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "small-worker-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "unknown-direct-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "unknown-direct-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "unknown-worker-astra-r1": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ },
+ "unknown-worker-astra-r2": {
+  "status": "clean",
+  "shared": [],
+  "crossed": []
+ }
+}
