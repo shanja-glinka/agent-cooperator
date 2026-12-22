@@ -364,16 +364,22 @@ test('update installs the real contextual policy into existing consumers and pre
   // Policy 1.15.0: the cooperator chooses the reviewer's effort, high or xhigh, for each review.
   const reviewer = policy.profiles.economy.blockReviewer;
   assert.deepEqual([reviewer.model, reviewer.effort, reviewer.effortUp], ['gpt-6.2-sol', 'high', 'xhigh']);
-  // Codex policy 1.17.2: Standard delegates independent blocks to Luna; Complex is available for difficult work.
-  assert.deepEqual(Object.keys(policy.profiles), ['standard', 'economy', 'complex']);
+  // Codex policy 1.18.0: GPT-6.3 Astra is every profile's cooperator; Hybrid adds Claude workers.
+  assert.deepEqual(Object.keys(policy.profiles), ['standard', 'economy', 'complex', 'hybrid']);
+  for (const profile of Object.values(policy.profiles)) {
+    assert.deepEqual([profile.orchestrator.model, profile.orchestrator.effort, profile.orchestrator.effortUp], ['gpt-6.3-astra', 'medium', 'high']);
+    for (const [role, value] of Object.entries(profile)) if (!['orchestrator', 'design'].includes(role)) assert.doesNotMatch(JSON.stringify(value), /astra/, role);
+  }
   assert.deepEqual([policy.profiles.economy.stageReviewer.model, policy.profiles.economy.stageReviewer.effort, policy.profiles.economy.stageReviewer.effortUp], ['gpt-6.2-sol', 'high', 'xhigh']);
   assert.deepEqual(policy.profiles.economy.workerLadder, ['gpt-6-luna', 'gpt-6.2-sol']);
   assert.equal(fssync.existsSync(path.join(fixture.codexHome, 'workforce-enhanced.config.toml')), false);
   const installed = [];
   const walk = async (dir) => { for (const e of await fs.readdir(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) await walk(p); else installed.push([p, await fs.readFile(p, 'utf8')]); } };
   await walk(fixture.codexHome);
-  assert.deepEqual(installed.filter(([, text]) => /gpt-6(\.\d+)?-astra/.test(text)).map(([p]) => p), []);
-  for (const layer of ['workforce-economy.config.toml', 'workforce-standard.config.toml', 'workforce-complex.config.toml']) {
+  // No older Astra can be assigned by any installed file.
+  assert.deepEqual(installed.filter(([, text]) => /gpt-6(\.[12])?-astra/.test(text)).map(([p]) => p), []);
+  assert.equal(fssync.existsSync(path.join(fixture.codexHome, 'skills/workforce-orchestrate/scripts/claude-run.mjs')), true);
+  for (const layer of ['workforce-economy.config.toml', 'workforce-standard.config.toml', 'workforce-complex.config.toml', 'workforce-hybrid.config.toml']) {
     const text = await fs.readFile(path.join(fixture.codexHome, layer), 'utf8');
     const [min, def, max] = ['min', 'default', 'max'].map((k) => Number(text.match(new RegExp(`^${k}_wait_timeout_ms = (\\d+)`, 'm'))?.[1]));
     assert.ok(min <= def && def <= max && min >= 1200000, `${layer}: ${min} ${def} ${max}`);

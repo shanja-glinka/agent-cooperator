@@ -12,7 +12,8 @@ look for new changes and regressions everywhere, also in areas audited before.
 Report everything you find, with severity and `file:line`; the cooperator
 decides what goes back to the worker.
 
-For a connected-owner review, the packet must name immutable `BASE` and
+For a connected-owner review (or `connected-worker`: one worker wrote the whole
+deliverable), the packet must name immutable `BASE` and
 `SNAPSHOT`; inspect the complete `BASE..SNAPSHOT` diff. Check it against the
 original user-observable contract, not a contract rewritten after the edit,
 and use all required project-check results. If BASE, SNAPSHOT, the complete

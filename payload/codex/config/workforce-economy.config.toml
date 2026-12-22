@@ -1,7 +1,8 @@
 # Native launch of the default profile: codex -p workforce-economy
 # Applies to this launch; it does not rewrite the base config.toml.
-model = "gpt-6.2-sol"
-model_reasoning_effort = "high"
+# The cooperator runs at medium; for work that is hard to decide add -c model_reasoning_effort="high".
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
 developer_instructions = """
 The user explicitly launched the workforce-economy config profile.
 Use PROFILE=economy for this task: when you delegate, Luna workers at xhigh with the escalation ladder.

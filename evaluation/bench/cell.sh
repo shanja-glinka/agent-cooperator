@@ -50,17 +50,23 @@ for f in zprofile zshrc zlogin; do print -r -- "[[ -f \$HOME/.$f ]] && source \$
 CTMP_LINK=${CTMP/#\/private\/tmp\//\/tmp\/}
 JAIL=(BENCH_TMP=$CTMP_LINK TMPDIR=$CTMP_LINK/ ZDOTDIR=$ZD)
 KIT_DELIVERY=none
-# Codex: the Sol cooperator and, in a Claude cell, the kit's Codex auditors and reviewers.
+# Codex: the cooperator (Sol or Astra) and, in a Claude cell, the kit's Codex auditors and reviewers.
 CH=$HOMES/codex
 mkdir -p $CH
 # A link, not a copy: a token refresh then writes through to the host's own file.
 ln -sf $CODEX_AUTH $CH/auth.json
-if [[ $MODEL == sol ]]; then
+# Model of a Codex cell: the no-kit cooperator, and the base config under a kit's launch layer.
+case $MODEL in
+  sol) CODEX_MODEL=gpt-6.2-sol; CODEX_EFFORT=high ;;
+  astra) CODEX_MODEL=gpt-6.3-astra; CODEX_EFFORT=medium ;;
+  *) CODEX_MODEL= ;;
+esac
+if [[ -n $CODEX_MODEL ]]; then
   FH=$HOMES/home
   mkdir -p $FH/.agents/skills
   cat > $CH/config.toml <<TOML
-model = "gpt-6.2-sol"
-model_reasoning_effort = "high"
+model = "$CODEX_MODEL"
+model_reasoning_effort = "$CODEX_EFFORT"
 model_reasoning_summary = "detailed"
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
@@ -101,18 +107,28 @@ fi
 CLEAN=(-u CLAUDECODE -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_CHILD_SESSION -u CLAUDE_CODE_MESSAGING_SOCKET -u CLAUDE_CODE_MESSAGING_TOKEN -u CLAUDE_CODE_SESSION_ATTENDED -u CLAUDE_PID -u CLAUDE_EFFORT -u CLAUDE_CODE_ENTRYPOINT)
 if [[ $MODEL == opus ]]; then
   AGENT=(env $CLEAN CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=${CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS-0} BENCH_CELL=$ID DISABLE_AUTOUPDATER=1 $CLAUDE_CONFIG_ENV CODEX_HOME=$CH $JAIL ${CLAUDE_BIN:-claude})
-  # A Claude project directory left from an earlier cell with the same path would carry its
-  # sessions and memory into this one.
-  STALE=$CLAUDE_DIR/projects/${WT//[^A-Za-z0-9]/-}
-  [[ -e $STALE ]] && { echo "$STALE exists" > $LOG/stale-project.txt; echo "cell $ID: stale Claude project dir $STALE" >&2; rm -rf $WORK; exit 1; }
 else
-  AGENT=(env $CLEAN -u CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS -u CLAUDE_CONFIG_DIR BENCH_CELL=$ID HOME=$HOMES/home CODEX_HOME=$CH $JAIL ${CODEX_BIN:-codex})
+  # The kit's Claude workers (claude-run.mjs) start through this wrapper: the cell replaces HOME,
+  # and Claude Code needs the real one to sign in; the file-tool hook keeps their /tmp in the cell.
+  print -r -- "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read|Write|Edit|MultiEdit|NotebookEdit|Glob|Grep\",\"hooks\":[{\"type\":\"command\",\"command\":\"node $BENCH/tmpjail/hook.mjs\"}]}]}}" > $HOMES/settings.json
+  { print -r -- '#!/bin/zsh -f'
+    print -r -- "export HOME=${(q)HOME} DISABLE_AUTOUPDATER=1 ${(q)CLAUDE_CONFIG_ENV}"
+    print -r -- "[[ \$1 == -p ]] && exec ${(q)CLAUDE_BIN:-claude} --settings ${(q)HOMES}/settings.json \"\$@\""
+    print -r -- "exec ${(q)CLAUDE_BIN:-claude} \"\$@\""; } > $HOMES/claude-worker
+  chmod +x $HOMES/claude-worker
+  AGENT=(env $CLEAN -u CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS -u CLAUDE_CONFIG_DIR BENCH_CELL=$ID HOME=$HOMES/home CODEX_HOME=$CH WORKFORCE_CLAUDE_BIN=$HOMES/claude-worker $JAIL ${CODEX_BIN:-codex})
 fi
+# A Claude project directory left from an earlier cell with the same path would carry its
+# sessions and memory into this one (the kit's Claude workers in a Codex cell included).
+STALE=$CLAUDE_DIR/projects/${WT//[^A-Za-z0-9]/-}
+[[ -e $STALE ]] && { echo "$STALE exists" > $LOG/stale-project.txt; echo "cell $ID: stale Claude project dir $STALE" >&2; rm -rf $WORK; exit 1; }
 # A dry run starts the same command, only with --version.
 [[ -n ${DRY:-} ]] && { (cd $WT && $AGENT --version) > $LOG/dry-agent.txt 2>&1 || echo "cell $ID: the agent command does not start: $(<$LOG/dry-agent.txt)" >&2; }
 
 if [[ -z ${DRY:-} ]]; then
   PROMPT=$(sed "s#{BRANCH}#$BRANCH#g" $SUITE/tasks/$TASK.txt)
+  # A variant's own requirement, stated as the user's words after the task (suite.env, by VARIANT).
+  [[ -n ${TASK_SUFFIX:-} ]] && PROMPT+=$'\n\n'$TASK_SUFFIX
   date -u +%FT%TZ > $LOG/start.txt
   cd $WT
   if [[ $MODEL == opus ]]; then
@@ -129,7 +145,7 @@ if [[ -z ${DRY:-} ]]; then
   else
     print -l "file $LOG/codex.events.jsonl" "dir $CH/sessions" > $OUT/running/$ID
     PROFILE=(); [[ -d $KIT ]] && PROFILE=(-p ${CODEX_LAUNCH:-workforce-standard})
-    $AGENT exec --json $PROFILE -C $WT \
+    $AGENT exec --json $PROFILE ${CODEX_ARGS:-} -C $WT \
       --dangerously-bypass-approvals-and-sandbox -o $LOG/codex.last.md "$PROMPT" < /dev/null > $LOG/codex.events.jsonl 2> $LOG/codex.stderr &
   fi
   PID=$!
@@ -155,6 +171,13 @@ if [[ -z ${DRY:-} ]]; then
   mkdir -p $LOG/rollouts
   find $CH/sessions -name '*.jsonl' -exec cp {} $LOG/rollouts/ \; 2>/dev/null
   [[ -f $WORK/tmp-rewrites.log ]] && cp $WORK/tmp-rewrites.log $LOG/
+  # The Claude workers of a Codex cell: their transcripts, and the runner's result files, which
+  # name each session's effort.
+  if [[ -n $CODEX_MODEL && -d $STALE ]]; then
+    mkdir -p $LOG/claude-runs
+    cp $STALE/*.jsonl $LOG/claude-runs/
+    n=0; find $WORK -name node_modules -prune -o -name '*.result.json' -print 2>/dev/null | while read -r f; do n=$((n + 1)); cp $f $LOG/claude-runs/$n-${f:t}; done
+  fi
   rm -f $OUT/running/$ID
   # The host's /tmp is shared: remove what this cell wrote there, unless a running cell uses it.
   node $BENCH/tmpclean.mjs $CELL $OUT/running > $CELL/tmp-cleaned.json 2> $CELL/tmp-cleaned.stderr
@@ -167,7 +190,7 @@ if [[ -z ${DRY:-} ]]; then
   done > $CELL/result-mtimes.txt
   printf '{"base":"%s","head":"%s","claude":"%s","codex":"%s","tmpJail":true,"kitDelivery":"%s","taskAsFile":%s,"codexLaunch":"%s","policySets":"%s","setup":"%s"}\n' $BASE $(git -C $WT rev-parse HEAD) \
     "$(${CLAUDE_BIN:-claude} --version 2>/dev/null)" "$(${CODEX_BIN:-codex} --version 2>/dev/null)" $KIT_DELIVERY \
-    $([[ $MODEL == opus && -d $KIT ]] && echo true || echo false) "$([[ $MODEL == sol && -d $KIT ]] && echo ${CODEX_LAUNCH:-workforce-standard})" "${(j:,:)${(@)SETS:#--set}}" \
+    $([[ $MODEL == opus && -d $KIT ]] && echo true || echo false) "$([[ -n $CODEX_MODEL && -d $KIT ]] && echo ${CODEX_LAUNCH:-workforce-standard})" "${(j:,:)${(@)SETS:#--set}}" \
     "$(tail -n 1 $LOG/setup.log | tr -d '"\\')" > $CELL/provenance.json
   # Each CI attempt of the check keeps its own log with the cell.
   (cd $WT && CI_LOG_DIR=$CELL/check-logs zsh $SUITE/checks/$TASK.sh $REPO $BASE) > $CELL/check.json 2> $CELL/check.stderr

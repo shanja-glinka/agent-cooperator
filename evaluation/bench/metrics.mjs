@@ -83,13 +83,15 @@ const reviewMode = (text) => {
   return block && stage ? 'block+stage' : stage ? 'stage' : block ? 'block' : null;
 };
 
-function claude(logs, res) {
+// runs: the transcripts of the Claude workers a Codex cell started through claude-run.mjs (one per
+// session, every resumed turn in it), counted the same way, with no cooperator among them.
+function claude(logs, res, runs = null) {
   const ev = jsonl(path.join(logs, 'claude.stream.jsonl'));
   const init = ev.find((e) => e.type === 'system' && e.subtype === 'init');
   // With background tasks a session writes a result after every turn; the last one is the session's.
   const result = ev.filter((e) => e.type === 'result').at(-1);
   if (/workforce-orchestrate/.test(JSON.stringify(ev.slice(0, 6)))) res.skills.push('workforce-orchestrate');
-  const tdir = path.join(logs, 'transcripts');
+  const tdir = runs ?? path.join(logs, 'transcripts');
   const files = fs.existsSync(tdir) ? fs.readdirSync(tdir) : [];
   // A fork's transcript repeats messages of its parent: each message is counted once per cell.
   const seen = new Set();
@@ -177,6 +179,22 @@ function claude(logs, res) {
     return { role: meta ? meta.agentType : 'cooperator', task: meta?.description ?? '', model, effort: efforts.size ? [...efforts].join('/') : meta ? ROLE_EFFORT[meta.agentType] ?? '?' : 'medium', effortSource: efforts.size ? 'request' : 'role default', background: meta ? meta.requestShape === 'background' : false, seconds: first && last ? secs(first, last) : null, turns: meta && msgs.size ? Math.max(turns, 1) : turns, toolCalls: Object.values(tools).reduce((a, b) => a + b, 0), tools, ...sum, thinking: null,
       _lastTurnAt: lastTurnAt, _requests: [...msgs.values()].map((m) => ({ model: m.model, in: m.in, w5: m.w5, w1: m.w1, cr: m.cr, out: m.out })) };
   };
+  if (runs) {
+    const efforts = {};
+    for (const r of files.filter((n) => n.endsWith('.result.json'))) {
+      const x = JSON.parse(read(path.join(tdir, r)) || '{}');
+      if (x.sessionId) (efforts[x.sessionId] ??= new Set()).add(x.effort);
+    }
+    for (const f of files.filter((n) => n.endsWith('.jsonl')).sort()) {
+      const model = jsonl(path.join(tdir, f)).find((l) => l.type === 'assistant' && l.message?.usage)?.message.model;
+      if (!model) continue;
+      const known = efforts[f.replace(/\.jsonl$/, '')];
+      const a = actor(f, { agentType: 'worker', model, requestShape: 'background' });
+      if (known) { a.effort = [...known].join('/'); a.effortSource = 'runner'; }
+      res.actors.push(a);
+    }
+    return;
+  }
   if (files.includes('main.jsonl')) res.actors.push(actor('main.jsonl', null));
   for (const f of files.filter((n) => n.startsWith('agent-') && n.endsWith('.jsonl')).sort()) {
     res.actors.push(actor(f, JSON.parse(fs.readFileSync(path.join(tdir, f.replace(/\.jsonl$/, '.meta.json')), 'utf8'))));
@@ -322,7 +340,7 @@ for (const id of fs.readdirSync(path.join(out, 'cells')).sort()) {
   const res = { id, task, variant, model, repeat: Number(repeat), actors: [], skills: [], kitFiles: {}, kitChars: 0, handoffs: 0, messagesToAgents: 0, messagesFromAgents: 0, waits: { sleep: 0, sleepSeconds: 0, wait_agent: 0, timedOut: 0, wakeRequests: 0, wakeUsd: 0, afterTimeout: {} }, accept: { snapshots: 0, runs: 0, closes: 0, closed: 0, open: 0, unknown: 0 }, briefs: { total: 0, withConstraints: 0, withContract: 0 }, reviewModes: [] };
   res.exitCode = Number(read(path.join(logs, 'exit.txt')) || NaN);
   res.wallSeconds = secs(read(path.join(logs, 'start.txt')), read(path.join(logs, 'end.txt')));
-  if (model === 'opus') { claude(logs, res); codex(logs, res, true); } else codex(logs, res, false);
+  if (model === 'opus') { claude(logs, res); codex(logs, res, true); } else { claude(logs, res, path.join(logs, 'claude-runs')); codex(logs, res, false); }
   res.actors.sort((a, b) => (a.role === 'cooperator' ? -1 : b.role === 'cooperator' ? 1 : 0));
   const sum = (f, list = res.actors) => list.reduce((a, x) => a + (x[f] ?? 0), 0);
   const coop = res.actors.find((a) => a.role === 'cooperator');

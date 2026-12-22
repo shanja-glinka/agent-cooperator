@@ -7,7 +7,7 @@
 #   install-policy switch (installer --set), e.g. v7nr=abc123@big+reviewBlock=off,reviewStage=off.
 #   A full batch starts `nokit <previous> <new>` with both kit specs unscoped; later variants
 #   are extra columns. If either first kit spec uses `@task`, the first kit remains the candidate.
-# env:   MODELS="opus sol"  REPEATS=1  PARALLEL=4  DRY=1 (set up and clean up, no agents)
+# env:   MODELS="opus sol" (also astra: GPT-6.3 Astra in Codex)  REPEATS=1  PARALLEL=4  DRY=1 (set up and clean up, no agents)
 #        PREV_RUNS="<run dir>:<variant>,<variant> ...": take those variants' cells from earlier
 #        runs of the same suite instead of running them again (PREV_RUN with PREV_VARIANTS
 #        names one such run). CODEX_LAUNCH: the Codex launch layer of kit cells
@@ -28,6 +28,7 @@ export CODEX_LAUNCH=${CODEX_LAUNCH:-workforce-standard}
 # CLI during the run (another session may update it) does not reach the cells.
 export CLAUDE_BIN=$HOME/.local/share/claude/versions/${CLAUDE_CODE_VERSION:?suite.env sets CLAUDE_CODE_VERSION}
 [[ -x $CLAUDE_BIN ]] || { echo "Claude Code $CLAUDE_CODE_VERSION is not installed at $CLAUDE_BIN"; exit 1; }
+CLAUDE_PINNED=$CLAUDE_BIN
 export CODEX_BIN=${commands[codex]:A}
 [[ $($CODEX_BIN --version) == *" ${CODEX_VERSION:?suite.env sets CODEX_VERSION}" ]] || { echo "codex is $($CODEX_BIN --version), the suite names $CODEX_VERSION"; exit 1; }
 
@@ -36,6 +37,14 @@ OUT=$KIT_REPO/evaluation/runs/$(date +%F)-$LABEL
 [[ -n $(ls $OUT/cells 2>/dev/null) ]] && { echo "$OUT already has cells; use another label"; exit 1; }
 mkdir -p $OUT/cells $OUT/kits $OUT/running
 printf '%s\n' "$SUITE" > $OUT/suite.txt
+# BENCH_CLAUDE_LAUNCHER: a command of the user's that signs in and then runs `claude` from PATH;
+# it finds the pinned binary there. BENCH_CLAUDE_CONFIG_DIR names the config dir it selects.
+if [[ -n ${BENCH_CLAUDE_LAUNCHER:-} ]]; then
+  mkdir -p $OUT/bin; ln -sf $CLAUDE_PINNED $OUT/bin/claude
+  printf '#!/bin/zsh -f\nexport PATH=%s:$PATH\nexec %s "$@"\n' ${(q)OUT}/bin ${(q)BENCH_CLAUDE_LAUNCHER} > $OUT/bin/claude-launch
+  chmod +x $OUT/bin/claude-launch
+  export CLAUDE_BIN=$OUT/bin/claude-launch
+fi
 printf '%s\n' "${VARIANTS[@]}" > $OUT/variants.txt
 printf '%s\n' "${MODELS[@]}" > $OUT/models.txt
 printf '%s\n' "${TASKS[@]}" > $OUT/tasks.txt
@@ -87,7 +96,7 @@ WROOT=${BENCH_TMP:-/private/tmp/agent-cooperator-bench}/${OUT:t}
 left=()
 [[ -d $WROOT && -z ${DRY:-} ]] && left+=($WROOT)
 for c in "${cells[@]}"; do
-  f=(${=c}); [[ ${f[3]} == opus ]] || continue
+  f=(${=c})
   w=$WROOT/${f[1]}-${f[2]}-${f[3]}-r${f[4]}/repo
   [[ -e $CD/projects/${w//[^A-Za-z0-9]/-} ]] && left+=($CD/projects/${w//[^A-Za-z0-9]/-})
 done

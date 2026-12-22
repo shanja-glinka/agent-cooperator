@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policyVersion": "1.17.2",
+  "policyVersion": "1.18.0",
   "selection": "contextual",
   "policy": {
     "reviewBlock": true,
@@ -9,9 +9,10 @@
   "profiles": {
     "standard": {
       "orchestrator": {
-        "model": "gpt-6.2-sol",
-        "effort": "high",
-        "note": "Sol decides and integrates; Luna handles independently acceptable delegated blocks at xhigh; the connected owner route gets a fresh Sol xhigh review."
+        "model": "gpt-6.3-astra",
+        "effort": "medium",
+        "effortUp": "high",
+        "note": "Astra decides, briefs, integrates, and accepts; Luna handles independently acceptable delegated blocks at xhigh; one Sol worker at high writes a connected deliverable, which gets a fresh Sol xhigh review. Medium is the working level; high, set at launch or by the user, for work whose block boundaries, contracts, or concurrency are themselves hard to decide."
       },
       "probe": {
         "model": "gpt-6-luna",
@@ -39,69 +40,10 @@
         "when": "only for an integration part no block review covered"
       },
       "design": {
-        "model": "gpt-6.2-sol",
-        "effort": "high",
-        "scope": "the cooperator decides architecture, block boundaries, and how blocks interact before briefing; the worker keeps bounded search, reproduction, the local way to implement, and testing its hypotheses"
-      },
-      "auditor": {
-        "model": "gpt-6-luna",
-        "effort": "xhigh",
-        "lenses": [
-          "docs",
-          "task",
-          "conventions"
-        ],
-        "game": "A lens runs only when the cooperator adds it for an uncovered area. It reports everything; the cooperator takes only real findings to the same worker. A lens with nothing real is retired for the block; one with real findings may check the fix.",
-        "rerun": "on real findings",
-        "coverage": "A lens's round ends only when its auditor returns STATUS: complete (every assigned file read). An auditor that returns STATUS: partial or stops at its limit is continued on its NOT_REACHED files; nothing goes to the worker until every lens in the round is complete. At the token ceiling the lens moves to the next audit tier (workerBudgets.auditors).",
-        "mode": "on-demand: only for an area the checks and the review do not cover"
-      },
-      "progressCritic": {
-        "model": "gpt-6.2-sol",
-        "effort": "xhigh",
-        "when": "One critic per build or pipeline goal: first after 45 minutes of work, then every 45 minutes while the outcome is open, and at once after a cooperator compaction, a third identical failure, a block's third continuation or spent budget, or a check period with nothing closed; the cooperator reads the clock at its turns and continues the same critic, nothing sleeps",
-        "scope": "Read-only check of progress against the user's request and corrections: what closed since the last check, the loop shape (repeater, wanderer, looper), detours, blockers; one remedy the cooperator must apply or answer; not a block reviewer"
-      },
-      "workerLadder": [
-        "gpt-6-luna",
-        "gpt-6.2-sol"
-      ]
-    },
-    "economy": {
-      "orchestrator": {
-        "model": "gpt-6.2-sol",
-        "effort": "high",
-        "note": "Sol thinks, judges, and integrates, and runs the project-wide checks once per iteration; Luna reads and types at xhigh; Sol reviews at high or xhigh, chosen for each review."
-      },
-      "probe": {
-        "model": "gpt-6-luna",
+        "model": "gpt-6.3-astra",
         "effort": "medium",
-        "scope": "read-only lookups: symbols, consumers, contracts",
-        "escalateTo": {
-          "model": "gpt-6.2-sol",
-          "effort": "medium",
-          "when": "the question needs judgment, not search"
-        }
-      },
-      "worker": {
-        "model": "gpt-6-luna",
-        "effort": "xhigh"
-      },
-      "blockReviewer": {
-        "model": "gpt-6.2-sol",
-        "effort": "high",
-        "effortUp": "xhigh"
-      },
-      "stageReviewer": {
-        "model": "gpt-6.2-sol",
-        "effort": "high",
-        "effortUp": "xhigh",
-        "when": "only for an integration part no block review covered"
-      },
-      "design": {
-        "model": "gpt-6.2-sol",
-        "effort": "high",
-        "scope": "the cooperator decides architecture, block boundaries, and how blocks interact before briefing; the worker keeps bounded search, reproduction, the local way to implement, and testing its hypotheses"
+        "scope": "the cooperator decides architecture, block boundaries, and how blocks interact before briefing; the worker keeps bounded search, reproduction, the local way to implement, and testing its hypotheses",
+        "effortUp": "high"
       },
       "auditor": {
         "model": "gpt-6-luna",
@@ -126,13 +68,86 @@
         "gpt-6-luna",
         "gpt-6.2-sol"
       ],
-      "selection": "Default."
+      "connectedWorker": {
+        "model": "gpt-6.2-sol",
+        "effort": "high",
+        "when": "one deliverable whose behavior can only be accepted combined: a single worker writes all of it, then a fresh Sol xhigh review"
+      }
+    },
+    "economy": {
+      "orchestrator": {
+        "model": "gpt-6.3-astra",
+        "effort": "medium",
+        "effortUp": "high",
+        "note": "Astra thinks, judges, and integrates, and runs the project-wide checks once per iteration; Luna reads and types at xhigh; Sol reviews at high or xhigh, chosen for each review. Medium is the working level; high, set at launch or by the user, for work whose block boundaries, contracts, or concurrency are themselves hard to decide."
+      },
+      "probe": {
+        "model": "gpt-6-luna",
+        "effort": "medium",
+        "scope": "read-only lookups: symbols, consumers, contracts",
+        "escalateTo": {
+          "model": "gpt-6.2-sol",
+          "effort": "medium",
+          "when": "the question needs judgment, not search"
+        }
+      },
+      "worker": {
+        "model": "gpt-6-luna",
+        "effort": "xhigh"
+      },
+      "blockReviewer": {
+        "model": "gpt-6.2-sol",
+        "effort": "high",
+        "effortUp": "xhigh"
+      },
+      "stageReviewer": {
+        "model": "gpt-6.2-sol",
+        "effort": "high",
+        "effortUp": "xhigh",
+        "when": "only for an integration part no block review covered"
+      },
+      "design": {
+        "model": "gpt-6.3-astra",
+        "effort": "medium",
+        "scope": "the cooperator decides architecture, block boundaries, and how blocks interact before briefing; the worker keeps bounded search, reproduction, the local way to implement, and testing its hypotheses",
+        "effortUp": "high"
+      },
+      "auditor": {
+        "model": "gpt-6-luna",
+        "effort": "xhigh",
+        "lenses": [
+          "docs",
+          "task",
+          "conventions"
+        ],
+        "game": "A lens runs only when the cooperator adds it for an uncovered area. It reports everything; the cooperator takes only real findings to the same worker. A lens with nothing real is retired for the block; one with real findings may check the fix.",
+        "rerun": "on real findings",
+        "coverage": "A lens's round ends only when its auditor returns STATUS: complete (every assigned file read). An auditor that returns STATUS: partial or stops at its limit is continued on its NOT_REACHED files; nothing goes to the worker until every lens in the round is complete. At the token ceiling the lens moves to the next audit tier (workerBudgets.auditors).",
+        "mode": "on-demand: only for an area the checks and the review do not cover"
+      },
+      "progressCritic": {
+        "model": "gpt-6.2-sol",
+        "effort": "xhigh",
+        "when": "One critic per build or pipeline goal: first after 45 minutes of work, then every 45 minutes while the outcome is open, and at once after a cooperator compaction, a third identical failure, a block's third continuation or spent budget, or a check period with nothing closed; the cooperator reads the clock at its turns and continues the same critic, nothing sleeps",
+        "scope": "Read-only check of progress against the user's request and corrections: what closed since the last check, the loop shape (repeater, wanderer, looper), detours, blockers; one remedy the cooperator must apply or answer; not a block reviewer"
+      },
+      "workerLadder": [
+        "gpt-6-luna",
+        "gpt-6.2-sol"
+      ],
+      "selection": "Default.",
+      "connectedWorker": {
+        "model": "gpt-6.2-sol",
+        "effort": "high",
+        "when": "one deliverable whose behavior can only be accepted combined: a single worker writes all of it, then a fresh Sol xhigh review"
+      }
     },
     "complex": {
       "orchestrator": {
-        "model": "gpt-6.2-sol",
-        "effort": "high",
-        "note": "Sol thinks, judges, and integrates; Complex workers use Sol at a per-block low, medium, or high effort, and Sol reviews worker blocks at high or xhigh, chosen for each review."
+        "model": "gpt-6.3-astra",
+        "effort": "medium",
+        "effortUp": "high",
+        "note": "Astra thinks, judges, and integrates; Complex workers use Sol at a per-block low, medium, or high effort, and Sol reviews worker blocks at high or xhigh, chosen for each review. Medium is the working level; high, set at launch or by the user, for work whose block boundaries, contracts, or concurrency are themselves hard to decide."
       },
       "probe": {
         "model": "gpt-6-luna",
@@ -167,9 +182,10 @@
         "when": "only for an integration part no block review covered"
       },
       "design": {
-        "model": "gpt-6.2-sol",
-        "effort": "high",
-        "scope": "the cooperator decides architecture, block boundaries, and how blocks interact before briefing; the worker keeps bounded search, reproduction, the local way to implement, and testing its hypotheses"
+        "model": "gpt-6.3-astra",
+        "effort": "medium",
+        "scope": "the cooperator decides architecture, block boundaries, and how blocks interact before briefing; the worker keeps bounded search, reproduction, the local way to implement, and testing its hypotheses",
+        "effortUp": "high"
       },
       "auditor": {
         "model": "gpt-6-luna",
@@ -194,12 +210,102 @@
         "gpt-6.2-sol"
       ],
       "selection": "Explicitly selected or automatically chosen for genuinely difficult independently delegated work when no explicit or standing profile applies.",
-      "independentReview": "When reviewBlock is on, every Complex worker block receives an independent gpt-6.2-sol review, including blocks written by Sol workers."
+      "independentReview": "When reviewBlock is on, every Complex worker block receives an independent gpt-6.2-sol review, including blocks written by Sol workers.",
+      "connectedWorker": {
+        "model": "gpt-6.2-sol",
+        "effort": "high",
+        "when": "one deliverable whose behavior can only be accepted combined: a single worker writes all of it, then a fresh Sol xhigh review"
+      }
+    },
+    "hybrid": {
+      "selection": "Explicit choice: codex -p workforce-hybrid, or the user asks for Claude workers. Needs the claude CLI on PATH and signed in; without it, run the block on Sol and say so.",
+      "requires": "claude CLI on PATH and signed in, reachable from the shell Codex runs commands in (network and login). The Claude edition of the kit is not required.",
+      "orchestrator": {
+        "model": "gpt-6.3-astra",
+        "effort": "medium",
+        "effortUp": "high",
+        "note": "Astra decides, briefs, integrates, and accepts, and writes code only in direct work; Claude workers write it: Sonnet or Opus at medium or high, chosen for each block; Sol reviews. Medium is the working level; high, set at launch or by the user, for work whose block boundaries, contracts, or concurrency are themselves hard to decide."
+      },
+      "probe": {
+        "model": "gpt-6-luna",
+        "effort": "medium",
+        "scope": "read-only lookups: symbols, consumers, contracts",
+        "escalateTo": {
+          "model": "gpt-6.2-sol",
+          "effort": "medium",
+          "when": "the question needs judgment, not search"
+        }
+      },
+      "worker": {
+        "runtime": "claude-cli",
+        "modelByBlock": {
+          "sonnet:medium": "An exact mechanical edit whose pattern the brief shows, with a check that proves it.",
+          "sonnet:high": "A bounded block with a clear contract and its own check.",
+          "opus:medium": "A block that needs tracing or local design inside one clear write set.",
+          "opus:high": "Interacting constraints, concurrency, or a connected deliverable one worker writes whole."
+        },
+        "selection": "Choose model and effort for each block before starting it; blocks in one job may differ.",
+        "effortContract": "Medium or high. xhigh and max only when the user asks for them.",
+        "effortChange": "A resumed session may take another effort on the same model; another model is a fresh session with the original packet, current snapshot, APPROACH, and HANDOFF. The block counters are preserved."
+      },
+      "connectedWorker": {
+        "runtime": "claude-cli",
+        "model": "opus",
+        "effort": "high",
+        "when": "one deliverable whose behavior can only be accepted combined: a single worker writes all of it, then a fresh Sol xhigh review"
+      },
+      "claudeRunner": {
+        "script": "{{CODEX_HOME}}/skills/workforce-orchestrate/scripts/claude-run.mjs",
+        "idleMinutes": 20,
+        "timeoutMinutes": 90,
+        "rule": "Run every Claude worker through the script, never bare claude. It always exits: the prompt is a file on stdin, no permission questions, a watchdog for silence and total time. The worker has the rights of the shell that starts it, so a Codex sandbox still holds it. Read <name>.result.json; only status ok is a result, and packetStatus says submitted, handoff, or blocked."
+      },
+      "blockReviewer": {
+        "model": "gpt-6.2-sol",
+        "effort": "high",
+        "effortUp": "xhigh"
+      },
+      "stageReviewer": {
+        "model": "gpt-6.2-sol",
+        "effort": "high",
+        "effortUp": "xhigh",
+        "when": "only for an integration part no block review covered"
+      },
+      "design": {
+        "model": "gpt-6.3-astra",
+        "effort": "medium",
+        "scope": "the cooperator decides architecture, block boundaries, and how blocks interact before briefing; the worker keeps bounded search, reproduction, the local way to implement, and testing its hypotheses",
+        "effortUp": "high"
+      },
+      "auditor": {
+        "model": "gpt-6-luna",
+        "effort": "xhigh",
+        "lenses": [
+          "docs",
+          "task",
+          "conventions"
+        ],
+        "game": "A lens runs only when the cooperator adds it for an uncovered area. It reports everything; the cooperator takes only real findings to the same worker. A lens with nothing real is retired for the block; one with real findings may check the fix.",
+        "rerun": "on real findings",
+        "coverage": "A lens's round ends only when its auditor returns STATUS: complete (every assigned file read). An auditor that returns STATUS: partial or stops at its limit is continued on its NOT_REACHED files; nothing goes to the worker until every lens in the round is complete. At the token ceiling the lens moves to the next audit tier (workerBudgets.auditors).",
+        "mode": "on-demand: only for an area the checks and the review do not cover"
+      },
+      "progressCritic": {
+        "model": "gpt-6.2-sol",
+        "effort": "xhigh",
+        "when": "One critic per build or pipeline goal: first after 45 minutes of work, then every 45 minutes while the outcome is open, and at once after a cooperator compaction, a third identical failure, a block's third continuation or spent budget, or a check period with nothing closed; the cooperator reads the clock at its turns and continues the same critic, nothing sleeps",
+        "scope": "Read-only check of progress against the user's request and corrections: what closed since the last check, the loop shape (repeater, wanderer, looper), detours, blockers; one remedy the cooperator must apply or answer; not a block reviewer"
+      },
+      "fallback": "Claude unavailable (status unavailable) or failing twice for a reason you cannot fix: run the block on a gpt-6.2-sol worker at high and report the deviation once.",
+      "workerLadder": [
+        "claude:sonnet",
+        "claude:opus"
+      ]
     }
   },
   "escalation": {
     "ceiling": "gpt-6.2-sol",
-    "rule": "No tier above gpt-6.2-sol. Economy or Standard escalation runs Sol at xhigh; Complex workers use their selected low, medium, or high effort and never move to xhigh automatically. Before the Complex block budget is spent, a changed effort starts a fresh Sol thread with the handoff and all counters preserved. Once attempts, tool calls, or tokens are exhausted at Sol, the cooperator re-plans or asks the user. Explicit user model, effort, and budget limits remain binding."
+    "rule": "No Codex worker tier above gpt-6.2-sol: gpt-6.3-astra is the cooperator only, never a worker, probe, auditor, or reviewer. Hybrid escalates Sonnet to Opus at high. Economy or Standard escalation runs Sol at xhigh; Complex workers use their selected low, medium, or high effort and never move to xhigh automatically. Before the Complex block budget is spent, a changed effort starts a fresh Sol thread with the handoff and all counters preserved. Once attempts, tool calls, or tokens are exhausted at Sol, the cooperator re-plans or asks the user. Explicit user model, effort, and budget limits remain binding."
   },
   "selectionRules": {
     "default": "economy",
@@ -208,17 +314,48 @@
     "askOnly": "Long-running multi-stage work with substantial unresolved solution choices and material approach/resource impact, with no applicable choice or delegated selection.",
     "runtimeMismatch": "Adapt to available settings even for a user-selected preset without a new approval gate. Report material actual routing honestly; separately explicit strict model/effort/budget requirements remain binding.",
     "removed": "Enhanced was removed in policy 1.12.0. A stored or launched choice of it runs as Standard; say so.",
-    "automatic": "With no explicit task/launch profile, active task choice, or applicable standing preference, route each ordinary deliverable by its acceptance boundary: direct for a small independently provable edit/check, connected-owner for one shared behavior contract accepted on combined behavior, and Economy/Luna for genuinely independent blocks with their own end-to-end acceptance. Choose Complex only for genuinely difficult independently delegated blocks involving interacting constraints, complex concurrency, long tracing, or bounded design decisions, when the complete Sol worker/reviewer route is justified by the problem; large mechanical volume alone does not qualify. Explicit Economy, Standard, Complex, codex-workforce-owner, and strict model/effort/budget constraints take precedence. Route ownership regardless of launch-layer name.",
-    "authoringRouting": "At any ordinary Codex launch, choose per deliverable regardless of layer: a small independently provable single edit and check stays with the cooperator without a default reviewer; one connected deliverable whose semantic preservation can only be accepted on combined behavior stays with the GPT-6.2 Sol cooperator as sole author and receives a fresh independent Sol xhigh review of the full immutable diff against the original observable contract and project checks, unless the user explicitly prohibits review; genuinely independent deliverables with their own end-to-end acceptance and checks use the selected Economy or Standard Luna xhigh route. Writable directories, file count, or per-slice lint alone do not establish independent acceptance."
+    "automatic": "With no explicit task/launch profile, active task choice, or applicable standing preference, route each ordinary deliverable by its acceptance boundary: direct for a small independently provable edit/check, connected-worker for one shared behavior contract accepted on combined behavior, and Economy/Luna for genuinely independent blocks with their own end-to-end acceptance. Choose Complex only for genuinely difficult independently delegated blocks involving interacting constraints, complex concurrency, long tracing, or bounded design decisions, when the complete Sol worker/reviewer route is justified by the problem; large mechanical volume alone does not qualify. Explicit Economy, Standard, Complex, Hybrid, codex-workforce-owner, and strict model/effort/budget constraints take precedence. Route ownership regardless of launch-layer name.",
+    "authoringRouting": "At any ordinary Codex launch, choose per deliverable regardless of layer: a small independently provable single edit and check stays with the cooperator without a default reviewer; one connected deliverable whose semantic preservation can only be accepted on combined behavior goes whole to one worker as sole author (Sol at high; in Hybrid, Claude Opus at high) and receives a fresh independent Sol xhigh review of the full immutable diff against the original observable contract and project checks, unless the user explicitly prohibits review; genuinely independent deliverables with their own end-to-end acceptance and checks use the selected Economy or Standard Luna xhigh route, or in Hybrid a Claude worker chosen for the block. Writable directories, file count, or per-slice lint alone do not establish independent acceptance. The cooperator's token costs four times a Sol or Sonnet token and twice an Opus token, so it does not write a large deliverable itself; codex-workforce-owner is the explicit exception, where a Sol cooperator is the author."
   },
   "profileSemantics": "Optional, non-exhaustive recommendations. A named choice expresses approach preference, not strict model/effort/team requirements; Complex has its stated worker-effort contract unless the user explicitly overrides it. Explicit task/launch choices and codex-workforce-owner outrank automatic selection. Custom or unnamed routing is allowed; separately explicit constraints remain binding.",
   "modelResolution": {
-    "checkedOn": "2026-11-17",
+    "checkedOn": "2026-12-22",
     "models": {
+      "gpt-6.3-astra": {
+        "role": "cooperator of every profile, medium by default and high by choice; no other role",
+        "priceInOutPerMTok": [
+          8,
+          40
+        ],
+        "cachedInputPerMTok": 0.4,
+        "contextTokens": 272000
+      },
       "gpt-6.2-sol": {
-        "role": "cooperator, Complex workers at per-block low/medium/high, reviews at high/xhigh, and escalated implementation at xhigh",
+        "role": "the connected-deliverable worker at high, Complex workers at per-block low/medium/high, reviews at high/xhigh, escalated implementation at xhigh, and the cooperator of codex-workforce-owner",
         "succeeds": "gpt-6.1-sol",
-        "price": "no published API price found on 2026-11-17; the bench prices it as gpt-6.1-sol"
+        "priceInOutPerMTok": [
+          2,
+          10
+        ],
+        "cachedInputPerMTok": 0.1
+      },
+      "claude:sonnet": {
+        "model": "claude-sonnet-5-6",
+        "role": "Hybrid worker at medium or high",
+        "priceInOutPerMTok": [
+          2,
+          10
+        ],
+        "cacheReadPerMTok": 0.1
+      },
+      "claude:opus": {
+        "model": "claude-opus-5-6",
+        "role": "Hybrid worker at medium or high",
+        "priceInOutPerMTok": [
+          4,
+          20
+        ],
+        "cacheReadPerMTok": 0.2
       },
       "gpt-6.1-sol": {
         "priceInOutPerMTok": [
@@ -243,23 +380,13 @@
         "role": "workers, probes, and audit lenses at xhigh",
         "effortUpTo": "xhigh (max on the API; no ultra)",
         "cachedInputPerMTok": 0.01
-      },
-      "gpt-5.6-terra": {
-        "priceInOutPerMTok": [
-          2,
-          12
-        ],
-        "status": "still served; superseded"
-      },
-      "gpt-5.5": {
-        "status": "retiring 2026-10-14; not used"
       }
     },
-    "note": "Codex efforts: Sol and Luna medium by default; ultra enables Codex-native subagents. Config values are low|medium|high|xhigh|max|ultra. Requests over 272k input tokens cost about twice; cache writes cost 1.25x input."
+    "note": "Codex efforts: Astra and Luna medium by default, Sol low; ultra enables Codex-native subagents. Config values are low|medium|high|xhigh|max|ultra. Requests over 272k input tokens cost about twice; cache writes cost 1.25x input."
   },
   "workClasses": {
     "direct": "Work whose route would cost more than doing it: a question, an analysis, a config or doc edit, a change of a few lines the cooperator already knows exactly, and a task of about 20 turns (a small fix, a bug with a clear symptom, a patch review), which cost about twice as much through a worker and a review in the measurements. Done inline with the project's checks; no agents.",
-    "build": "One owned implementation deliverable whose route is larger than direct work and can be independently accepted: a worker-authored block when its acceptance boundary is independent, or a connected-owner edit whose shared behavior needs a fresh Sol review. The worker or cooperator gets a clear write set and checks; owner-authored review work is still a build, so the progress critic applies after 45 minutes and on its other triggers.",
+    "build": "One owned implementation deliverable whose route is larger than direct work and can be independently accepted: a worker-authored block when its acceptance boundary is independent, or a connected deliverable that one worker writes whole (on the connected-owner route of codex-workforce-owner, the cooperator) and a fresh Sol review checks. The worker or cooperator gets a clear write set and checks; owner-authored review work is still a build, so the progress critic applies after 45 minutes and on its other triggers.",
     "pipeline": "Several independently acceptable blocks with disjoint write sets that need no decision from each other, run in parallel after open design decisions are made. Disjoint paths alone do not establish independent acceptance. Stage review only for an integration part no block review covered."
   },
   "judging": {
@@ -285,13 +412,24 @@
     "rule": "After the third attempt, or when the tool calls or tokens of a block are spent, use the next tier of the profile workerLadder if one exists, with a fresh worker, original packet, current snapshot, cooperator APPROACH, and HANDOFF. A submitted block at the limit is verified as it is; a later fix uses the next available tier. A Complex effort change before budget exhaustion also uses a fresh Sol thread with the handoff packet and preserves all counters. At the top of the ladder, including an exhausted Complex Sol block, re-plan or ask the user; do not automatically raise Complex effort to xhigh. Explicit user limits remain binding.",
     "auditors": "A Luna auditor that reaches 400k on a block hands its lens to a fresh Sol xhigh auditor on the same snapshot and round, with its NOT_REACHED files; its findings stay with the cooperator.",
     "accounting": "An attempt is spent only by a run that ends without a result: the worker hit its BUDGET or turn limit, returned STATUS: handoff, or its fix left the finding open. A submitted block, or a fix that closes its finding, spends no attempt. Tool calls and tokens count for every run on the block, fixes included; a HANDOFF-only request is not a new run. Counters stay with the block when it is blocked, submitted, handed off, or put aside.",
-    "usage": "Count the new tokens a worker's thread has processed (input minus cached input, plus output), all its runs together; a continued thread keeps counting from its previous total. When the runtime reports no usage, go by attempts and tool calls and say so.",
-    "enforcement": "Instruction-level budgets; the runtime does not enforce them."
+    "usage": "Count the new tokens a worker's thread has processed (input minus cached input, plus output), all its runs together; a continued thread keeps counting from its previous total. When the runtime reports no usage, go by attempts and tool calls and say so. A Claude worker: tokens.uncached in the latest result.json, which counts the whole session, resumed runs included.",
+    "enforcement": "Instruction-level budgets; the runtime does not enforce them.",
+    "claude:sonnet": {
+      "attempts": 3,
+      "tokenCeiling": 500000,
+      "runner": "claude-run.mjs"
+    },
+    "claude:opus": {
+      "attempts": 3,
+      "tokenCeiling": 500000,
+      "runner": "claude-run.mjs",
+      "then": "the cooperator re-plans or asks the user"
+    }
   },
   "review": {
     "switch": "policy.reviewBlock and policy.reviewStage, set at install (--set reviewBlock=off); every installed text renders from them.",
     "checks": "The project-wide checks (the test suite, the build, lint and types over the project, the CI script) run once per iteration on the tree that holds every submitted block: by the cooperator, or by one agent given only that job. A worker runs the narrow check its brief names for its own files; a worker that writes alone may be assigned the full check as its last step. A failed check goes to the worker whose WRITE_SET holds the failing file, with the log lines that show it; a failure no block explains is the cooperator's to trace.",
-    "delegatedBlocks": "With reviewBlock on, every submitted worker block, including a Complex Sol worker block, receives an independent review by gpt-6.2-sol. With it off, the cooperator accepts on required checks and its own reading unless the user, project, task, or another route requires review.",
+    "delegatedBlocks": "With reviewBlock on, every submitted worker block, including a Complex Sol worker block and a Hybrid Claude worker block, receives an independent review by gpt-6.2-sol. With it off, the cooperator accepts on required checks and its own reading unless the user, project, task, or another route requires review.",
     "effort": "The cooperator chooses the reviewer's effort for each review and sets it on the spawn. high is the working level: a block whose diff changes no protective site, a local or mechanical change with a clear contract. xhigh is for a review where a miss is expensive or the tracing is long: the diff changes guards or fallbacks the CONTRACT protects (the worker's SITES names them), the change is on a money, auth, security, migration, or concurrency path, or blocks interact.",
     "contract": "The review packet names CONTRACT: what the change must keep, quoted with its source (the task, the project's rules). The reviewer lists from the diff itself every changed protective site (a removed or changed condition, a changed fallback, a normalization, null becoming undefined, a changed order of evaluation) and gives each one verdict: kept, with a checkable basis; violated, with the difference and the fix; not established, with the missing fact. Sites with one basis are grouped with their locations. The site list is part of checking the contract, not all of it: every other requirement in CONTRACT is checked on the paths the change touches.",
     "conditions": "A review may end with ACCEPTANCE: accepted_if <check> on tree:<hash>: the substantive review is done and acceptance waits for that check. The cooperator closes the condition with scripts/accept.mjs (close) when a recorded run of the check passed on the reviewed tree; a changed tree keeps it open, and every code change after the review goes to the same reviewer as a delta. No reviewer call only to read an exit code.",
@@ -300,6 +438,6 @@
     "smallLocal": "On a direct route, a small local change with a clear contract and passing checks is accepted on the cooperator's own reading of the diff. After a review, every code change, whoever writes it, goes to the same reviewer as a delta, which costs about a quarter of the first review.",
     "required": "An independent review the project, the user, or the task requires runs whatever the switches say.",
     "report": "One line per reviewed block: the reviewer's REVIEW: block=<label> rounds=<n> findings=<n> sites=<n> open=<n>, with real=<n> (the findings the cooperator took as real) added after findings.",
-    "authoredBlocks": "A connected-owner deliverable (selected from its acceptance boundary or explicitly by codex-workforce-owner) receives a fresh independent GPT-6.2 Sol xhigh review. The packet includes BASE and SNAPSHOT, the complete immutable diff, original task and observable contract, and all required project-check results. This review is required unless the user explicitly prohibits it; reviewBlock and reviewStage do not disable it. A prior review substitutes only if it is fresh Sol xhigh and has checked the original contract, complete final diff, all project checks, and verified corrections after affected checks; a generic high review does not substitute. Do not duplicate a review that meets those same requirements."
+    "authoredBlocks": "A connected deliverable (written whole by one worker, or by the cooperator under codex-workforce-owner) receives a fresh independent GPT-6.2 Sol xhigh review. The packet includes BASE and SNAPSHOT, the complete immutable diff, original task and observable contract, and all required project-check results. This review is required unless the user explicitly prohibits it; reviewBlock and reviewStage do not disable it. A prior review substitutes only if it is fresh Sol xhigh and has checked the original contract, complete final diff, all project checks, and verified corrections after affected checks; a generic high review does not substitute. Do not duplicate a review that meets those same requirements."
   }
 }

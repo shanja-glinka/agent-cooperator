@@ -85,8 +85,9 @@ test('the cooperator chooses the reviewer\'s effort, high or xhigh, for each rev
 });
 
 test('the Codex launch layers set the models for delegation, not delegation itself', () => {
-  for (const layer of ['economy', 'standard', 'complex']) {
+  for (const layer of ['economy', 'standard', 'complex', 'hybrid']) {
     const text = read(`codex/config/workforce-${layer}.config.toml`);
+    assert.match(text, /^model = "gpt-6\.3-astra"\nmodel_reasoning_effort = "medium"$/m);
     assert.match(text, /Whether to delegate follows the skill; doing a step yourself is part of the profile\./);
   }
   assert.match(read('codex/config/workforce-economy.config.toml'), /when you delegate, Luna workers at xhigh/);
@@ -98,7 +99,7 @@ test('the Codex launch layers set the models for delegation, not delegation itse
 
 test('Codex routes by acceptance boundary while preserving the ordinary Economy and Standard worker routes', () => {
   const profiles = JSON.parse(read('codex/profiles.json'));
-  assert.equal(profiles.policyVersion, '1.17.2');
+  assert.equal(profiles.policyVersion, '1.18.0');
   assert.equal(profiles.selectionRules.default, 'economy');
   assert.deepEqual([profiles.profiles.economy.worker.model, profiles.profiles.economy.worker.effort], ['gpt-6-luna', 'xhigh']);
   assert.deepEqual([profiles.profiles.standard.worker.model, profiles.profiles.standard.worker.effort], ['gpt-6-luna', 'xhigh']);
@@ -125,7 +126,7 @@ test('Codex routes by acceptance boundary while preserving the ordinary Economy 
   assert.match(complex.selection, /difficult independently delegated work/);
   assert.match(profiles.selectionRules.automatic, /no explicit task.{0,2}launch profile/);
   assert.match(profiles.selectionRules.automatic, /genuinely difficult independently delegated blocks/);
-  assert.match(profiles.selectionRules.automatic, /Explicit Economy, Standard, Complex, codex-workforce-owner/);
+  assert.match(profiles.selectionRules.automatic, /Explicit Economy, Standard, Complex, Hybrid, codex-workforce-owner/);
   assert.match(profiles.review.authoredBlocks, /fresh independent GPT-6\.2 Sol xhigh review/);
   assert.match(profiles.review.authoredBlocks, /reviewBlock and reviewStage do not disable it/);
   assert.match(profiles.review.delegatedBlocks, /including a Complex Sol worker block/);

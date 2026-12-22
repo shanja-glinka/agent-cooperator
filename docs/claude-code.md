@@ -125,20 +125,20 @@ The kit routes on aliases. What they run is decided by Claude Code and the
 provider; the current resolution is recorded in `profiles.json` under
 `modelResolution`:
 
-| Alias | Resolves to (Claude API provider, checked 2026-11-15) | Price in/out per MTok | Default effort |
+| Alias | Resolves to (Claude API provider, checked 2026-12-22) | Price in/out per MTok | Default effort |
 | --- | --- | --- | --- |
 | `fable` | Claude Fable 5.2 (`claude-fable-5-2`) | $8 / $40 | `high` |
-| `opus` | Claude Opus 5.5 (`claude-opus-5-5`) | $4 / $20 | `medium` |
-| `sonnet` | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | $2 / $10 | `high` |
+| `opus` | Claude Opus 5.6 (`claude-opus-5-6`) | $4 / $20 | `medium` |
+| `sonnet` | Claude Sonnet 5.6 (`claude-sonnet-5-6`) | $2 / $10 | `medium` |
 | `haiku` | Claude Haiku 5.5 (`claude-haiku-5-5`) | $0.10 / $0.50 up to 100k prompt tokens; $0.50 / $2.50 above | `medium` (up to `xhigh`) |
 | `best` | `fable` where available, else `opus` | | |
 
-Opus 5.5 replaced Opus 5 behind the `opus` alias at a lower price and with a
-`medium` default effort, so the reviewer role pins `effort: high` and a brain on
-`opus` runs at `medium` unless you set `/effort`. `fable` costs about 2x `opus`
-per token. Sonnet 5.5 and Haiku 5.5 arrived on 2026-10-07; Haiku 5.5 supports
+Opus 5.6 and Sonnet 5.6 replaced 5.5 behind their aliases at the same prices;
+both default to `medium` effort, so the reviewer role pins `effort: high` and a
+brain on `opus` runs at `medium` unless you set `/effort`. There is no Haiku 5.6:
+`haiku` stays Haiku 5.5. `fable` costs about 2x `opus` per token. Haiku 5.5 supports
 effort up to `xhigh`, which is what the auditor role runs at. Legacy models
-(Sonnet 5, Haiku 4.5, Opus 5, Fable 5) are reachable only by full id.
+(Opus 5.5, Sonnet 5.5, Sonnet 5, Haiku 4.5, Opus 5, Fable 5) are reachable only by full id.
 
 The session's own model is whatever the user selected; a prompt cannot change it.
 If it differs from the preset, the brain says so once and continues. The role files

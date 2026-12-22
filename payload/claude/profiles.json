@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policyVersion": "1.13.0",
+  "policyVersion": "1.14.0",
   "runtime": "claude-code",
   "selection": "contextual",
   "policy": {
@@ -230,7 +230,7 @@
     "otherwise": "Normal single session; no agents spawned; the global block adds no other behavior."
   },
   "modelResolution": {
-    "checkedOn": "2026-11-15",
+    "checkedOn": "2026-12-22",
     "provider": "Claude API (Pro/Max/Team/Enterprise/API); other providers differ",
     "aliases": {
       "fable": {
@@ -244,8 +244,8 @@
         "cacheReadPerMTok": 0.2
       },
       "opus": {
-        "model": "claude-opus-5-5",
-        "name": "Claude Opus 5.5",
+        "model": "claude-opus-5-6",
+        "name": "Claude Opus 5.6",
         "priceInOutPerMTok": [
           4,
           20
@@ -255,13 +255,13 @@
         "cacheWrite1hPerMTok": 8
       },
       "sonnet": {
-        "model": "claude-sonnet-5-5",
-        "name": "Claude Sonnet 5.5",
+        "model": "claude-sonnet-5-6",
+        "name": "Claude Sonnet 5.6",
         "priceInOutPerMTok": [
           2,
           10
         ],
-        "defaultEffort": "high",
+        "defaultEffort": "medium",
         "cacheReadPerMTok": 0.1
       },
       "haiku": {
@@ -284,6 +284,8 @@
       "best": "fable where available, else opus"
     },
     "legacyById": [
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
       "claude-sonnet-5",
       "claude-haiku-4-5",
       "claude-opus-5",

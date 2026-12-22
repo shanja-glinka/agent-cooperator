@@ -27,10 +27,10 @@ const route = (c) => {
   for (const a of agents) { const key = `${a.role} ${a.model ?? ''}`.trim(); counts[key] = (counts[key] ?? 0) + 1; }
   return `сам + ${Object.entries(counts).map(([r, n]) => (n > 1 ? `${n}× ${r}` : r)).join(', ')}`;
 };
-const rootModel = (c) => c.rootModel ?? (c.model === 'opus' ? 'opus' : c.actors.find((a) => a.role === 'cooperator')?.model ?? c.provenance?.rootModel ?? c.model);
+const rootModel = (c) => c.rootModel ?? (c.model === 'opus' ? (/opus-5-6/.test(c.actors.find((a) => a.role === 'cooperator')?.model ?? '') ? 'claude-opus-5-6' : 'opus') : c.actors.find((a) => a.role === 'cooperator')?.model ?? c.provenance?.rootModel ?? c.model);
 const modelName = (m, cs) => {
   const root = rootModel(cs[0] ?? { model: m, actors: [] });
-  return ({ opus: 'Opus 5.5 (Claude Code)', sol: 'GPT-6.2 Sol (Codex)', 'gpt-6.2-sol': 'GPT-6.2 Sol (Codex)', 'gpt-6.1-sol': 'GPT-6.1 Sol (Codex)' }[root] ?? root);
+  return ({ opus: 'Opus 5.5 (Claude Code)', 'claude-opus-5-6': 'Opus 5.6 (Claude Code)', sol: 'GPT-6.2 Sol (Codex)', 'gpt-6.3-astra': 'GPT-6.3 Astra (Codex)', 'gpt-6.2-sol': 'GPT-6.2 Sol (Codex)', 'gpt-6.1-sol': 'GPT-6.1 Sol (Codex)' }[root] ?? root);
 };
 const cell = (v) => String(v).replace(/\|/g, '\\|');
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map(cell).join(' | ')} |`)].join('\n');

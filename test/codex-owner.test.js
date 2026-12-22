@@ -73,6 +73,8 @@ function run(dir, env, args, extra = {}) {
   });
 }
 
+const AUTHOR = ['-c', 'model="gpt-6.2-sol"', '-c', 'model_reasoning_effort="high"'];
+
 async function readRecord(recordPath) {
   return JSON.parse(await fs.readFile(recordPath, 'utf8'));
 }
@@ -90,9 +92,10 @@ test('interactive launch preserves task bytes and starts normal Codex on workfor
   const record = await readRecord(f.recordPath);
   const route = await fs.readFile(PACKAGED_ROUTE);
   const expectedPrompt = Buffer.concat([Buffer.from(task), Buffer.from('\n\n'), route]);
-  assert.deepEqual(record.args.slice(0, 3), ['-p', 'workforce-standard', '--']);
-  assert.deepEqual(Buffer.from(record.args[3]), expectedPrompt);
-  assert.equal(record.args.length, 4);
+  // The route's author is Sol, whatever cooperator the profile layer names.
+  assert.deepEqual(record.args.slice(0, 7), ['-p', 'workforce-standard', ...AUTHOR, '--']);
+  assert.deepEqual(Buffer.from(record.args[7]), expectedPrompt);
+  assert.equal(record.args.length, 8);
   assert.equal(await fs.realpath(record.cwd), await fs.realpath(f.dir));
   assert.equal(record.marker, 'preserve this environment value');
   assert.equal(record.codexHome, f.codexHome);
@@ -107,8 +110,8 @@ test('exec forwards real native options exactly and adds no permission or sandbo
 
   const record = await readRecord(f.recordPath);
   const route = await fs.readFile(PACKAGED_ROUTE, 'utf8');
-  assert.deepEqual(record.args.slice(0, 3), ['exec', '-p', 'workforce-standard']);
-  assert.deepEqual(record.args.slice(3, -2), options);
+  assert.deepEqual(record.args.slice(0, 7), ['exec', '-p', 'workforce-standard', ...AUTHOR]);
+  assert.deepEqual(record.args.slice(7, -2), options);
   assert.equal(record.args.at(-2), '--');
   assert.equal(record.args.at(-1), `${task}\n\n${route}`);
   assert.equal(await fs.realpath(record.cwd), await fs.realpath(f.dir));

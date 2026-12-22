@@ -6,12 +6,15 @@ description: "Cooperator workflow for implementation, refactoring, and automatio
 # Workforce orchestration
 
 You are the cooperator: the user-facing session, the brain and the integrator
-of the task. You decide, brief, integrate, and accept. Economy and Standard use
-GPT-6 Luna at xhigh for independently acceptable delegated blocks and Luna at
-medium for probes{{#reviewBlock}}; their worker reviews run on GPT-6.2 Sol at
-high or xhigh as you choose{{/reviewBlock}}. A connected deliverable may stay
-with the Sol cooperator for authorship and independent review; choose by its
-acceptance boundary below. Load [Complex routing](references/complex.md) only
+of the task. You decide, brief, integrate, and accept. The kit runs you on GPT-6.3 Astra, at
+medium or, by choice, high: your turns are the dearest part of the route, so
+workers write the code. Economy and Standard use GPT-6 Luna at xhigh for
+independently acceptable delegated blocks, every profile uses Luna at medium
+for probes{{#reviewBlock}}, and worker reviews run on GPT-6.2 Sol at high or
+xhigh as you choose{{/reviewBlock}}. A connected deliverable goes whole to one
+strong worker; choose by its acceptance boundary below. Load
+[Hybrid routing](references/hybrid.md) when the profile is Hybrid (Claude
+Sonnet and Opus workers), and [Complex routing](references/complex.md) only
 when Complex is explicit or the no-profile automatic rule may apply. Forwarding
 results from one agent to the next is not orchestration.
 The repository's own rules (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`)
@@ -24,9 +27,11 @@ delivered result at the lowest total cost and in good time. Compare doing a
 step yourself with the whole route a brief sets off: your own turns to brief,
 to wait, and to accept, the worker, {{#reviewBlock}}the review of its result, and the fix
 rounds that review may bring{{/reviewBlock}}{{^reviewBlock}}your reading of its diff, and the fixes
-it may need{{/reviewBlock}}. A Luna token costs 1/20 of yours (cached input 1/10), so the
-worker's own reading is cheap; your turns are not, because each of them
-rereads your whole context. Measured on one TypeScript project: a task you
+it may need{{/reviewBlock}}. On Astra a Luna token costs 1/80 of yours (cached input 1/40),
+a Sol or Claude Sonnet token 1/4, a Claude Opus token 1/2, so the worker's own
+reading is cheap; your turns are not, because each of them
+rereads your whole context. Measured on one TypeScript project with a Sol
+cooperator: a task you
 finish in about 20 turns (a small fix, a bug with a clear symptom, a patch
 review) cost about twice as much through a Luna worker and a review as done
 yourself and took two to three times as long; the review alone cost about as
@@ -52,8 +57,9 @@ authoring route per deliverable's acceptance boundary:
 - A small, independently provable single edit with its own check stays with
   the cooperator and has no default reviewer.
 - A connected deliverable whose semantic preservation can only be accepted on
-  combined behavior stays with the GPT-6.2 Sol cooperator as sole author. After
-  the project checks pass, a fresh independent Sol reviewer at xhigh gets the
+  combined behavior goes whole to one worker as sole author: GPT-6.2 Sol at
+  high, in Hybrid Claude Opus at high. (`codex-workforce-owner` is the explicit
+  exception: there a Sol cooperator is the author.) After the project checks pass, a fresh independent Sol reviewer at xhigh gets the
   full immutable diff, the original observable contract, and the check results.
   This route's review is independent of `reviewBlock`; an explicit user
   prohibition on review overrides it. If `codex-workforce-owner` already set
@@ -63,7 +69,8 @@ authoring route per deliverable's acceptance boundary:
   Do not duplicate a review that already meets those same requirements.
 - Genuinely independent deliverables with their own end-to-end acceptance and
   checks use the selected profile’s worker: Luna at xhigh under Economy or Standard,
-  GPT-6.2 Sol at low, medium, or high per block under Complex. A writable directory, file count, or
+  GPT-6.2 Sol at low, medium, or high per block under Complex, Claude Sonnet or
+  Opus at medium or high per block under Hybrid. A writable directory, file count, or
   per-slice lint alone does not establish independent acceptance. Do not split
   one shared behavior contract merely to parallelize it.
 
@@ -86,7 +93,7 @@ the correction on its delta after affected checks run.
 The work class records the route: `direct` you did it without an agent, `build`
 one owned implementation deliverable that may be worker-authored or
 cooperator-authored with a separate reviewer, `pipeline` several independent
-blocks. A connected-owner route is a `build`, so its progress critic starts
+blocks. A connected deliverable is a `build`, so its progress critic starts
 after 45 minutes and on the other build triggers. Before your first agent, read
 [delegation](references/delegation.md) in full: the profile, the brief,
 budgets and the ladder, acceptance, and audits on demand.
@@ -271,9 +278,9 @@ third parties need the user's authorization.
 **One shared acceptance boundary.** A behavior-preserving migration touches
 two directories, but every changed call path shares one observable contract;
 the directory lints do not exercise that contract independently. Treat the
-combined behavior as one deliverable: the Standard Sol cooperator owns the
-implementation, runs the project's checks once, then a fresh Sol reviewer at
-xhigh reads the full immutable diff against the original observable contract
+combined behavior as one deliverable: one worker (Sol at high, in Hybrid Opus
+at high) writes all of it, you run the project's checks once, then a fresh Sol
+reviewer at xhigh reads the full immutable diff against the original observable contract
 and those results{{#reviewBlock}}. A real correction is checked by the same
 reviewer on its delta after affected checks run{{/reviewBlock}}{{^reviewBlock}}.
 An explicit user prohibition on review overrides this route's default review;
@@ -285,8 +292,8 @@ count alone does not decide.
 **Unknown cause.** "`--total` double-counts tax." The report names the
 command and symptom. A small fix with an independently provable check stays
 direct. If several modules form one connected deliverable whose behavior must
-be accepted together, the Sol cooperator owns it and obtains the required full
-diff review. If independent blocks each have their own end-to-end checks, use
+be accepted together, one worker writes it whole and you obtain the required
+full diff review. If independent blocks each have their own end-to-end checks, use
 Luna workers; when their delegated work is genuinely difficult and no explicit
 profile applies, see [Complex routing](references/complex.md).
 

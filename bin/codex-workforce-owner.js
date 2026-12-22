@@ -17,6 +17,10 @@ Starts Codex with the workforce-standard profile and the packaged owner route.
 The task must be one shell argument. The exec form forwards native Codex options.
 `;
 
+// The route names a GPT-6.2 Sol cooperator as the author; the profile layer alone would start Astra.
+// They are config values, so a native -m or -c of the user's after them still applies.
+const AUTHOR = ['-c', 'model="gpt-6.2-sol"', '-c', 'model_reasoning_effort="high"'];
+
 const VALUE_OPTIONS = new Set([
   '-c', '--config', '--enable', '--disable', '--remote', '--remote-auth-token-env',
   '-i', '--image', '-m', '--model', '--local-provider', '-s', '--sandbox', '-C', '--cd',
@@ -211,8 +215,8 @@ async function main(argv) {
 
   const prompt = `${parsed.task}\n\n${route}`;
   const args = parsed.mode === 'exec'
-    ? ['exec', '-p', PROFILE, ...parsed.options, '--', prompt]
-    : ['-p', PROFILE, '--', prompt];
+    ? ['exec', '-p', PROFILE, ...AUTHOR, ...parsed.options, '--', prompt]
+    : ['-p', PROFILE, ...AUTHOR, '--', prompt];
   return runCodex(args);
 }
 

@@ -36,14 +36,13 @@ through Agent, mark that review as the fallback, and say so once. Hybrid
 wants the session at high effort: if it runs at medium, say so once and
 suggest `/effort high`.
 
-Prices per MTok (checked 2026-11-15): `opus` Claude Opus 5.5 $4 in / $20 out,
+Prices per MTok (checked 2026-12-22): `opus` Claude Opus 5.6 $4 in / $20 out,
 cache read $0.20, 1-hour cache write $8 (default effort medium); `sonnet`
-Claude Sonnet 5.5 $2 / $10, cache read $0.10; `haiku` Claude Haiku 5.5 $0.10 /
+Claude Sonnet 5.6 $2 / $10, cache read $0.10 (default effort medium); `haiku` Claude Haiku 5.5 $0.10 /
 $0.50, cache read $0.01, while a request's prompt stays at or under 100k
 tokens, and $0.50 / $2.50, cache read $0.05, above (effort up to xhigh);
-`fable` Claude Fable 5.2 $8 / $40, cache read $0.20. Codex (checked
-2026-10-20): GPT-6 Luna $0.10 / $0.50, cached $0.01; GPT-6.1 Sol $2 / $10,
-cached $0.10; GPT-6.2 Sol had no published price on 2026-11-17. Role files use `model: inherit` so the model on the Agent call
+`fable` Claude Fable 5.2 $8 / $40, cache read $0.20. Codex:
+GPT-6 Luna $0.10 / $0.50, cached $0.01; GPT-6.2 Sol $2 / $10, cached $0.10. Role files use `model: inherit` so the model on the Agent call
 is what runs. Effort comes from the role frontmatter (light worker xhigh,
 worker high, probe medium, auditor xhigh, reviewer high); an `effort` on the
 Agent call overrides it (Claude Code 2.1.292 and later), and the kit sets it

@@ -68,6 +68,11 @@ list, the task state file, evidence sources, and `PROGRESS_SINCE_LAST`.
 - Use an empty fork with an explicit packet; a full-history fork may disallow
   model overrides. The reviewer is never the author.
 
+## Claude workers (Hybrid)
+
+They do not run through `spawn_agent`: start them with `scripts/claude-run.mjs`
+and wait for them inside one `exec` call, as [Hybrid routing](hybrid.md) shows.
+
 ## Snapshot for a parallel audit
 
 When the next block may change what an audit reads, give the auditors a frozen

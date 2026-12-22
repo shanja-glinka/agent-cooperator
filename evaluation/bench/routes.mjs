@@ -140,6 +140,37 @@ function codexRuns(logs) {
   return { entries, spawns };
 }
 
+// Claude workers a Codex cell started through claude-run.mjs: one transcript per session, copied by
+// cell.sh with the runner's result files, which name each session's effort.
+function claudeRuns(logs) {
+  const dir = path.join(logs, 'claude-runs');
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).sort() : [];
+  const efforts = new Map();
+  for (const f of files.filter((n) => n.endsWith('.result.json'))) {
+    const x = JSON.parse(read(path.join(dir, f)) || '{}');
+    if (x.sessionId) efforts.set(x.sessionId, (efforts.get(x.sessionId) ?? new Set()).add(x.effort));
+  }
+  const entries = []; const spawns = [];
+  for (const f of files.filter((n) => n.endsWith('.jsonl'))) {
+    const lines = jsonl(path.join(dir, f)).filter((l) => l.timestamp && l.message);
+    const model = lines.find((l) => l.type === 'assistant' && l.message.usage)?.message.model;
+    if (!model) continue;
+    const effort = [...(efforts.get(f.replace(/\.jsonl$/, '')) ?? [])].join('/') || null;
+    const who = `Claude worker / ${model}${effort ? `:${effort}` : ''}`;
+    const parts = (l) => (Array.isArray(l.message.content) ? l.message.content : [{ type: 'text', text: String(l.message.content ?? '') }]);
+    const prompts = lines.filter((l) => l.type === 'user' && !l.isMeta && parts(l).some((c) => c.type === 'text') && !parts(l).some((c) => c.type === 'tool_result'));
+    let last = '';
+    for (const l of lines.filter((x) => x.type === 'assistant')) for (const c of parts(l)) {
+      if (c.type === 'text' && c.text.trim()) { entries.push({ t: l.timestamp, who, kind: 'пишет', text: clip(c.text, 500) }); last = c.text; }
+      if (c.type === 'tool_use') entries.push({ t: l.timestamp, who, kind: `инструмент ${c.name}`, text: clip(c.input?.command ?? c.input?.file_path ?? JSON.stringify(c.input), 200) });
+    }
+    const packet = parts(prompts[0] ?? lines[0]).map((c) => c.text ?? '').join('\n').split('\n---\n').slice(1).join('\n---\n');
+    spawns.push({ t: lines[0].timestamp, role: 'Claude worker', model, effort, background: true, name: `ходов: ${prompts.length}`, packet, report: last });
+    entries.push({ t: lines[0].timestamp, who: COOP, kind: 'запускает', text: `${who}, ходов: ${prompts.length}` }, { t: lines.at(-1).timestamp, who, kind: 'сдаёт', text: clip(last, 1500) });
+  }
+  return { entries, spawns };
+}
+
 const md = [`# Маршруты: ${path.basename(out)}`, '',
   'Кого кооператор запускал, с какой ролью и моделью, чем объяснил запуск (последняя мысль или реплика перед ним), что агент сдал, и итоговый отчёт. Полная хронология каждой ячейки — `cells/<ячейка>/timeline.md`. Codex шифрует тексты поручений и сообщений между агентами, их в логах нет.', ''];
 const cells = fs.readdirSync(path.join(out, 'cells')).sort().filter((id) => fs.existsSync(path.join(out, 'cells', id, 'cell.txt'))).map((id) => {
@@ -148,6 +179,7 @@ const cells = fs.readdirSync(path.join(out, 'cells')).sort().filter((id) => fs.e
   const logs = path.join(dir, 'logs');
   const r = model === 'opus' ? claude(logs) : codex(logs);
   if (model === 'opus') { const x = codexRuns(logs); r.entries.push(...x.entries); r.spawns.push(...x.spawns); }
+  else { const x = claudeRuns(logs); r.entries.push(...x.entries); r.spawns.push(...x.spawns); }
   r.entries.sort((a, b) => new Date(a.t) - new Date(b.t));
   const start = new Date(read(path.join(logs, 'start.txt')));
   const at = (t) => { const s = Math.max(0, Math.round((new Date(t) - start) / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
@@ -158,7 +190,7 @@ const cells = fs.readdirSync(path.join(out, 'cells')).sort().filter((id) => fs.e
 // Tasks in the suite's order, as bench.sh recorded it.
 const order = read(path.join(out, 'tasks.txt')).split('\n').filter(Boolean);
 const tasks = [...new Set(cells.map((c) => c.task))].sort((a, b) => (order.indexOf(a) + 1 || 1e9) - (order.indexOf(b) + 1 || 1e9));
-const modelName = (model) => ({ opus: 'Opus 5.5', sol: 'GPT-6.2 Sol', 'gpt-6.2-sol': 'GPT-6.2 Sol', 'gpt-6.1-sol': 'GPT-6.1 Sol' }[model] ?? model);
+const modelName = (model) => ({ opus: 'Opus 5.5', 'claude-opus-5-6': 'Opus 5.6', sol: 'GPT-6.2 Sol', astra: 'GPT-6.3 Astra', 'gpt-6.3-astra': 'GPT-6.3 Astra', 'gpt-6.2-sol': 'GPT-6.2 Sol', 'gpt-6.1-sol': 'GPT-6.1 Sol' }[model] ?? model);
 for (const task of tasks) for (const model of [...new Set(cells.map((c) => c.rootModel))]) {
   const group = cells.filter((c) => c.task === task && c.rootModel === model);
   if (!group.length) continue;

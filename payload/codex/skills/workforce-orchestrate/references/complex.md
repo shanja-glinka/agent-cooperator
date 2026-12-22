@@ -10,7 +10,7 @@ Choose by acceptance boundary first. Complex is for difficult independently
 delegated work with interacting constraints, complex concurrency, long tracing,
 or bounded design decisions. Large mechanical volume alone does not qualify.
 A connected deliverable whose semantics are accepted only on combined behavior
-stays with the Sol cooperator for authorship and its connected-owner review.
+goes whole to one Sol worker at high and gets the fresh Sol xhigh review.
 Ordinary independent blocks use the selected Economy or Standard Luna route.
 
 For each Complex worker block, spawn GPT-6.2 Sol with one explicit effort:

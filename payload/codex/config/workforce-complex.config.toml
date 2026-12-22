@@ -1,7 +1,8 @@
 # Optional native launch: codex -p workforce-complex
 # Applies to this launch; it does not rewrite the base config.toml.
-model = "gpt-6.2-sol"
-model_reasoning_effort = "high"
+# The cooperator runs at medium; for work that is hard to decide add -c model_reasoning_effort="high".
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
 developer_instructions = """
 The user explicitly launched the workforce-complex config profile.
 Use PROFILE=complex for this task; do not ask them to choose the same profile again.

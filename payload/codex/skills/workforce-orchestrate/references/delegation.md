@@ -3,9 +3,9 @@
 Read this in full before your first agent; the orchestration skill says which
 work goes to whom. [dispatch](dispatch.md) holds the models, efforts, budgets,
 and the work packet; [tools](tools.md) shows the real spawn, follow-up, and
-wait calls. Product code in a delegated block is written by its worker. A
-connected-owner route in SKILL.md is written by the Sol cooperator and reviewed
-separately.
+wait calls. Product code in a delegated block is written by its worker, a
+connected deliverable by one worker whole. Only under `codex-workforce-owner`
+does the (Sol) cooperator write it.
 
 ## Flow
 
@@ -51,17 +51,18 @@ Required checks passed → report (stage review is off in this install)
    explicit connected-owner selection. Economy is the default for described
    work. Standard uses Luna xhigh for independently acceptable delegated
    blocks. Before dispatch, choose per deliverable: direct for a small
-   independently provable edit/check, connected-owner for one shared behavior
+   independently provable edit/check, one worker for one shared behavior
    contract accepted on combined behavior, and independent workers only when
    each block has its own end-to-end acceptance and check. Directory ownership
    and slice lint do not prove that. When no explicit profile applies, use
    [Complex routing](complex.md) for genuinely difficult independently
-   delegated work; explicit Economy, Standard, Complex, owner selection, and
+   delegated work; Hybrid, on the user's choice, follows [Hybrid routing](hybrid.md).
+   Explicit Economy, Standard, Complex, Hybrid, owner selection, and
    strict constraints win. Enhanced, removed in policy 1.12.0, runs as
    Standard. Say what applies. Ask only when the choice materially changes a
    long multi-stage task and nothing applies.
 2. **Brief.** First confirm each worker block has an independent acceptance
-   boundary; otherwise keep it with the connected owner. Fill the packet from dispatch: outcome, acceptance example,
+   boundary; otherwise give the connected whole to one worker. Fill the packet from dispatch: outcome, acceptance example,
    SCOPE and OUT_OF_SCOPE, exact inputs and what you already found, WRITE_SET,
    CHECKS (the narrow checks this worker runs itself, with cwd and the
    expected result; the project-wide checks are yours, step 5), PROJECT_RULES
@@ -124,8 +125,8 @@ Required checks passed → report (stage review is off in this install)
    the log lines that show it, bundled with that block's review findings
    when both are in hand; a failure no block explains is yours to trace.
    After the fixes, run again the checks they affect.
-   For a connected-owner deliverable, the cooperator is the sole author. After
-   the project checks pass, a fresh independent Sol reviewer at xhigh receives
+   A connected deliverable has one author, its worker (the cooperator only under
+   `codex-workforce-owner`). After the project checks pass, a fresh independent Sol reviewer at xhigh receives
    the original task and observable contract, immutable `BASE` and `SNAPSHOT`,
    the complete `BASE..SNAPSHOT` diff, and all project-check results. This
    review is required unless the user explicitly prohibits it; `reviewBlock`
@@ -196,8 +197,8 @@ Required checks passed → report (stage review is off in this install)
    project's required checks pass on the whole change, report.
 {{/reviewStage}}
 8. **Report** also: submitted → accepted per block{{#reviewBlock}}, the `REVIEW:` line
-   and the effort each review ran at{{/reviewBlock}}, plus any connected-owner
-   route and its independent review,
+   and the effort each review ran at{{/reviewBlock}}, plus any connected
+   deliverable, its author, and its independent review,
    audit lenses you added and what each covered, escalations with their
    cause, actual routing when it differed from the plan, and the progress
    critic's reports with what you did about each. Interrupt the critic when
@@ -224,8 +225,9 @@ Required checks passed → report (stage review is off in this install)
 **One shared acceptance boundary.** A change touches two directories, but the
 normal and exceptional paths share one observable contract and neither
 directory has its own end-to-end check. Do not infer independent acceptance
-from WRITE_SET or slice lint. The Sol cooperator implements the combined
-deliverable, runs the project checks once, then sends the original task,
+from WRITE_SET or slice lint. One Sol worker at high (in Hybrid, Opus at high)
+implements the combined deliverable; the cooperator runs the project checks
+once, then sends the original task,
 observable contract, full immutable diff, and results to a fresh Sol xhigh
 reviewer. If an independent block has its own end-to-end acceptance and check,
 it may use a Luna worker; directory count alone does not decide.
